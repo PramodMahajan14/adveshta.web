@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+
+:root {
+  --brand: #1c8c84; /* Adveshta teal, sampled from the logo */
+  --accent: #f4a53b; /* logo amber */
+  --brand-50: color-mix(in oklab, var(--brand) 6%, white);
+  --brand-100: color-mix(in oklab, var(--brand) 14%, white);
+  --brand-200: color-mix(in oklab, var(--brand) 32%, white);
+  --brand-500: var(--brand);
+  --brand-600: color-mix(in oklab, var(--brand) 86%, black);
+  --brand-700: color-mix(in oklab, var(--brand) 70%, black);
+
+  --canvas: #f5f6f9;
+  --surface: #ffffff;
+  --sunken: #eef0f4;
+  --line: #dde0e6;
+  --fg: #12141a;
+  --fg-muted: #656d7d;
+  --fg-subtle: #8890a0;
+
+  --success: #17a870;
+  --success-soft: #e3f7ee;
+  --danger: #d8272a;
+  --danger-soft: #fbe7e6;
+  --panel: linear-gradient(160deg, #f3faf9 0%, #e2f2f0 100%);
+}
+
+@theme inline {
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-accent: var(--accent);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Lotus logo animation (components/LotusMark.tsx) ───────────────────────────── */
+.lotus-petal {
+  transform-box: view-box; /* so transform-origin is in SVG user units */
+  transform-origin: 246px 330px; /* base of the flower */
+  transform: rotate(var(--angle));
+}
+.lotus-animate .lotus-petal {
+  animation: lotus-open 1.6s cubic-bezier(0.2, 0.9, 0.25, 1) var(--delay) both;
+}
+.lotus-animate .lotus-arc {
+  stroke-dasharray: 100;
+  animation: lotus-arc 0.7s ease-out 1.5s both;
+}
+.lotus-word {
+  animation: lotus-rise 0.9s ease-out 1.3s both;
+}
+@keyframes lotus-open {
+  from {
+    transform: rotate(0deg) scaleY(0.5); /* closed bud: upright and short */
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--angle)) scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes lotus-arc {
+  from {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes lotus-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lotus-animate .lotus-petal,
+  .lotus-animate .lotus-arc,
+  .lotus-word {
+    animation: none;
+  }
+}
