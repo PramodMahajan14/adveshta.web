@@ -1,7 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { ChevronsUpDown, LogOut } from 'lucide-react'
-import { Can } from '@/auth/Can'
-import { PERMISSIONS } from '@/auth/permissions'
 import { useAuth, type RouteState } from '@/auth/useAuth'
 import { BRAND } from '@/config/brand'
 import { cn } from '@/lib/cn'
@@ -23,9 +21,7 @@ export function AppLayout() {
 
         <nav className="ml-4 flex gap-1">
           <NavLink to="/dashboard" className={link}>Dashboard</NavLink>
-          <Can permission={PERMISSIONS.employee.view}>
-            <NavLink to="/employees" className={link}>Employees</NavLink>
-          </Can>
+          <NavLink to="/employees" className={link}>Employees</NavLink>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">

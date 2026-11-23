@@ -21,12 +21,12 @@ export const toAuthUser = (me: Me) => ({
  * Owns every auth-session transition:
  *   1. wires the API client's failure hooks,
  *   2. restores the session on page load,
- *   3. hydrates user / workspace / permissions from `GET /auth/me` (the server's view, not the token's),
+ *   3. hydrates user / workspace from `GET /auth/me` (the server's view, not the token's),
  *   4. keeps tabs in sync (logout in one tab logs out the others).
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient()
-  const { setBooting, setStage, setUser, setWorkspace, setAccess, startWorkspace, reset } = useAuthStore()
+  const { setBooting, setStage, setUser, setWorkspace, startWorkspace, reset } = useAuthStore()
   const booted = useRef(false)
 
   // 1. API client hooks
@@ -75,14 +75,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(toAuthUser(me))
     if (me.organizationId) {
       setWorkspace({ id: me.organizationId, name: me.organizationName ?? '' })
-      setAccess(me.roles, me.permissions)
       session.setLastWorkspace(me.organizationId)
     } else if (useAuthStore.getState().stage === AuthStage.TENANT_SCOPED) {
       // The token claims a workspace the server no longer grants: fall back to the picker.
       setWorkspace(null)
       setStage(AuthStage.AUTHENTICATED)
     }
-  }, [meQ.data, setUser, setWorkspace, setAccess, setStage])
+  }, [meQ.data, setUser, setWorkspace, setStage])
 
   // 4. Cross-tab sync
   useEffect(() => {

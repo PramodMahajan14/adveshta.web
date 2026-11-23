@@ -63,8 +63,6 @@ export interface Me {
   isRoot: boolean
   organizationId: string | null
   organizationName: string | null
-  roles: string[]
-  permissions: string[]
 }
 
 export interface AuthUser {

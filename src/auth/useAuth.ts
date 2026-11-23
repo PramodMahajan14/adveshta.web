@@ -2,7 +2,6 @@ import { useNavigate, type Location } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { session } from '@/lib/api/session'
 import { authApi } from './authApi'
-import { useAccess } from './access'
 import { useAuthStore } from './store'
 import { AuthStage, type LoginPayload, type RegisterPayload } from './types'
 
@@ -19,7 +18,6 @@ export function useAuth() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const store = useAuthStore()
-  const access = useAccess()
 
   const login = async (payload: LoginPayload, from?: Location) => {
     const tokens = await authApi.login(payload)
@@ -67,11 +65,6 @@ export function useAuth() {
     booting: store.booting,
     user: store.user,
     workspace: store.workspace,
-    roles: store.roles,
-    permissions: store.permissions,
-    can: access.can,
-    canAll: access.canAll,
-    accessReady: access.ready,
     login,
     register,
     selectWorkspace,

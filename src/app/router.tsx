@@ -2,8 +2,6 @@ import { Navigate, Outlet, createBrowserRouter, Link } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AuthProvider } from '@/auth/AuthProvider'
 import { Guard } from '@/auth/Guard'
-import { RequireAccess } from '@/auth/RequireAccess'
-import { PERMISSIONS } from '@/auth/permissions'
 import { AuthStage } from '@/auth/types'
 import { AuthLayout } from '@/features/auth/AuthLayout'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -67,10 +65,7 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               { path: '/dashboard', element: <DashboardPage /> },
-              {
-                element: <RequireAccess permission={PERMISSIONS.employee.view} />,
-                children: [{ path: '/employees', element: <EmployeesPage /> }],
-              },
+              { path: '/employees', element: <EmployeesPage /> },
             ],
           },
         ],
