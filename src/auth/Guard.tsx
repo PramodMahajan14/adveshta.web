@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { PageSpinner } from '@/components/ui'
+import { PageSpinner } from '@/components/auth-ui'
 import { useAuthStore } from './store'
 import { AuthStage, stageAtLeast, type AuthStageType } from './types'
 

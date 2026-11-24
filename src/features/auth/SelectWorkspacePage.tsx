@@ -9,7 +9,7 @@ import type { Workspace } from '@/auth/types'
 import { getErrorMessage } from '@/lib/api/errors'
 import { session } from '@/lib/api/session'
 import { cn } from '@/lib/cn'
-import { Button, Spinner } from '@/components/ui'
+import { Button, Spinner } from '@/components/auth-ui'
 
 export function SelectWorkspacePage() {
   const { selectWorkspace, logout, user } = useAuth()

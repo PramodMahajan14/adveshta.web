@@ -1,5 +1,6 @@
 import { Navigate, Outlet, createBrowserRouter, Link } from 'react-router-dom'
 import { Toaster } from 'sonner'
+import { useThemeEffect } from '@/store/useUiStore'
 import { AuthProvider } from '@/auth/AuthProvider'
 import { Guard } from '@/auth/Guard'
 import { AuthStage } from '@/auth/types'
@@ -7,11 +8,15 @@ import { AuthLayout } from '@/features/auth/AuthLayout'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { SelectWorkspacePage } from '@/features/auth/SelectWorkspacePage'
-import { AppLayout } from '@/features/dashboard/AppLayout'
+import { AppLayout } from '@/components/layout/AppLayout'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { EmployeesPage } from '@/features/dashboard/EmployeesPage'
+import { ItemCategoriesPage, ItemMastersPage, ItemTypesPage, ItemVariantsPage } from '@/features/products/pages'
+import { ItemMasterDetailsPage } from '@/features/products/ItemMasterDetailsPage'
+import { VariantFormPage } from '@/features/products/VariantFormPage'
 
 function Root() {
+  useThemeEffect()
   return (
     <AuthProvider>
       <Outlet />
@@ -22,7 +27,7 @@ function Root() {
 
 function NotFound() {
   return (
-    <div className="grid min-h-screen place-items-center text-center">
+    <div className="grid min-h-[var(--app-vh)] place-items-center text-center">
       <div>
         <h1 className="m-0 mb-2 text-[22px] font-bold">Page not found</h1>
         <Link to="/dashboard" className="text-[13px] font-semibold text-brand-600 hover:underline">Go to dashboard</Link>
@@ -66,6 +71,14 @@ export const router = createBrowserRouter([
             children: [
               { path: '/dashboard', element: <DashboardPage /> },
               { path: '/employees', element: <EmployeesPage /> },
+              { path: '/products', element: <Navigate to="/products/categories" replace /> },
+              { path: '/products/categories', element: <ItemCategoriesPage /> },
+              { path: '/products/item-types', element: <ItemTypesPage /> },
+              { path: '/products/items', element: <ItemMastersPage /> },
+              { path: '/products/items/:id', element: <ItemMasterDetailsPage /> },
+              { path: '/products/variants', element: <ItemVariantsPage /> },
+              { path: '/products/variants/new', element: <VariantFormPage /> },
+              { path: '/products/variants/:id/edit', element: <VariantFormPage /> },
             ],
           },
         ],

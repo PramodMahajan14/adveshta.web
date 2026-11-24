@@ -8,14 +8,14 @@ export function Spinner({ className }: { className?: string }) {
 
 export function PageSpinner({ inline = false }: { inline?: boolean }) {
   return (
-    <div className={cn('flex items-center justify-center', inline ? 'min-h-[40vh]' : 'min-h-screen bg-canvas')}>
+    <div className={cn('flex items-center justify-center', inline ? 'min-h-[40vh]' : 'min-h-[var(--app-vh)] bg-canvas')}>
       <Spinner className="size-7" />
     </div>
   )
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'ghost'
+  variant?: 'primary' | 'ghost' | 'outline' | 'danger'
   loading?: boolean
   block?: boolean
   rightIcon?: ReactNode
@@ -30,6 +30,8 @@ export function Button({ variant = 'primary', loading, block, rightIcon, classNa
         'disabled:cursor-not-allowed disabled:opacity-60',
         variant === 'primary' && 'bg-brand-500 text-white hover:bg-brand-600',
         variant === 'ghost' && 'text-fg-muted hover:bg-sunken hover:text-fg',
+        variant === 'outline' && 'border border-line bg-surface text-fg hover:bg-sunken',
+        variant === 'danger' && 'bg-danger text-white hover:opacity-90',
         block && 'w-full',
         className,
       )}

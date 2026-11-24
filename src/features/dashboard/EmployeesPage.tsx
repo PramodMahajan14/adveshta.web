@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api, unwrap } from '@/lib/api/client'
 import { getErrorMessage } from '@/lib/api/errors'
 import type { ApiEnvelope } from '@/auth/types'
-import { Alert, Spinner } from '@/components/ui'
+import { Alert, Spinner } from '@/components/auth-ui'
 
 interface EmployeeRow {
   id: string

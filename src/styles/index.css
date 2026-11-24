@@ -1,63 +1,446 @@
 @import 'tailwindcss';
 
+/* ==========================================================================
+
+   custom properties so the theme can flip at runtime; @theme inline exposes
+   them to Tailwind utilities (bg-surface, text-fg-muted, border-line, ...).
+   ========================================================================== */
+
 :root {
+
+  /* --brand: #d81f27; */
   --brand: #1c8c84; /* Adveshta teal, sampled from the logo */
   --accent: #f4a53b; /* logo amber */
+  --panel: linear-gradient(160deg, #f3faf9 0%, #e2f2f0 100%); /* auth side panel */
+  --fg-on-brand: #ffffff;
+
   --brand-50: color-mix(in oklab, var(--brand) 6%, white);
   --brand-100: color-mix(in oklab, var(--brand) 14%, white);
   --brand-200: color-mix(in oklab, var(--brand) 32%, white);
+  --brand-300: color-mix(in oklab, var(--brand) 52%, white);
+  --brand-400: color-mix(in oklab, var(--brand) 76%, white);
   --brand-500: var(--brand);
   --brand-600: color-mix(in oklab, var(--brand) 86%, black);
   --brand-700: color-mix(in oklab, var(--brand) 70%, black);
+  --brand-800: color-mix(in oklab, var(--brand) 52%, black);
+  --brand-900: color-mix(in oklab, var(--brand) 34%, black);
 
+  /* Dark brand panel behind the sign-in / registration screens */
+  --brand-panel: linear-gradient(160deg, #14151b 0%, #0d0e12 100%);
+
+  /* Modal / drawer backdrop */
+  --scrim: rgb(15 17 22 / 0.45);
+
+  /* Neutrals */
+  --ink-900: #12141a;
+  --ink-800: #1c1f28;
+  --ink-700: #2b2f3a;
+  --ink-600: #454b58;
+  --ink-500: #656d7d;
+  --ink-400: #8890a0;
+  --ink-300: #b3b9c4;
+  --ink-200: #dde0e6;
+  --ink-100: #edeff3;
+  --ink-50: #f6f7f9;
+
+  /* Semantic */
+  --success-500: #17a870;
+  --success-100: #e3f7ee;
+  --warning-500: #e6a400;
+  --warning-100: #fdf3d9;
+  --danger-500: #d8272a;
+  --danger-100: #fbe7e6;
+  --info-500: #2f6feb;
+  --info-100: #e8f0fe;
+  --violet-500: #7c5cff;
+  --violet-100: #f0ecff;
+
+  /* Surfaces (light) */
   --canvas: #f5f6f9;
   --surface: #ffffff;
+  --surface-2: #fbfbfd;
   --sunken: #eef0f4;
-  --line: #dde0e6;
-  --fg: #12141a;
-  --fg-muted: #656d7d;
-  --fg-subtle: #8890a0;
+  --line: #e6e8ee;
+  --line-strong: #dde0e7;
 
-  --success: #17a870;
-  --success-soft: #e3f7ee;
-  --danger: #d8272a;
-  --danger-soft: #fbe7e6;
-  --panel: linear-gradient(160deg, #f3faf9 0%, #e2f2f0 100%);
+  /* Text */
+  --fg: var(--ink-900);
+  --fg-muted: var(--ink-500);
+  --fg-subtle: var(--ink-400);
+
+  /* Branch architecture chips */
+  --branch-infra: #a85a1a;
+  --branch-service: #146e66;
+  --branch-office: #63438a;
+  --branch-base: #3e5568;
+
+  --shadow-color: 220 25% 45%;
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+
+  /* Shadows */
+  --sh-xs: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+  --sh-sm: 0 1px 3px hsl(var(--shadow-color) / 0.08), 0 1px 2px hsl(var(--shadow-color) / 0.04);
+  --sh-md: 0 8px 24px -8px hsl(var(--shadow-color) / 0.18);
+  --sh-lg: 0 20px 45px -12px hsl(var(--shadow-color) / 0.28);
+
+  /* Layout */
+  --sidebar-w: 260px;
+  --sidebar-w-collapsed: 76px;
+  --topbar-h: 64px;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  color-scheme: light;
+}
+
+/* Dark — explicit choice wins in both directions */
+:root[data-theme='dark'] {
+  --canvas: #0d0e12;
+  --surface: #15171d;
+  --surface-2: #1a1c23;
+  --sunken: #101116;
+  --line: #23262f;
+  --line-strong: #2b2e38;
+  --fg: #f2f3f5;
+  --fg-muted: #a2a8b6;
+  --fg-subtle: #767c8b;
+  --shadow-color: 220 60% 2%;
+  --ink-100: #23262f;
+  --ink-50: #1a1c23;
+  --branch-infra: #e0904a;
+  --branch-service: #45c3b7;
+  --branch-office: #b79ae0;
+  --branch-base: #85a4ba;
+  /* Soft brand tints sit on the dark surface, not white. */
+  --brand-50: color-mix(in oklab, var(--brand) 16%, #15171d);
+  --brand-100: color-mix(in oklab, var(--brand) 26%, #15171d);
+  --brand-200: color-mix(in oklab, var(--brand) 40%, #15171d);
+  color-scheme: dark;
+}
+
+/* System dark — only when no explicit choice was made */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --canvas: #0d0e12;
+    --surface: #15171d;
+    --surface-2: #1a1c23;
+    --sunken: #101116;
+    --line: #23262f;
+    --line-strong: #2b2e38;
+    --fg: #f2f3f5;
+    --fg-muted: #a2a8b6;
+    --fg-subtle: #767c8b;
+    --shadow-color: 220 60% 2%;
+    --ink-100: #23262f;
+    --ink-50: #1a1c23;
+    --branch-infra: #e0904a;
+    --branch-service: #45c3b7;
+    --branch-office: #b79ae0;
+    --branch-base: #85a4ba;
+    --brand-50: color-mix(in oklab, var(--brand) 16%, #15171d);
+    --brand-100: color-mix(in oklab, var(--brand) 26%, #15171d);
+    --brand-200: color-mix(in oklab, var(--brand) 40%, #15171d);
+    color-scheme: dark;
+  }
 }
 
 @theme inline {
+  --color-accent: var(--accent);
   --color-brand-50: var(--brand-50);
   --color-brand-100: var(--brand-100);
   --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
   --color-brand-500: var(--brand-500);
   --color-brand-600: var(--brand-600);
   --color-brand-700: var(--brand-700);
-  --color-accent: var(--accent);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+
+  --color-ink-50: var(--ink-50);
+  --color-ink-100: var(--ink-100);
+  --color-ink-200: var(--ink-200);
+  --color-ink-300: var(--ink-300);
+  --color-ink-400: var(--ink-400);
+  --color-ink-500: var(--ink-500);
+  --color-ink-600: var(--ink-600);
+  --color-ink-700: var(--ink-700);
+  --color-ink-800: var(--ink-800);
+  --color-ink-900: var(--ink-900);
+
+  --color-success: var(--success-500);
+  --color-success-soft: var(--success-100);
+  --color-warning: var(--warning-500);
+  --color-warning-soft: var(--warning-100);
+  --color-danger: var(--danger-500);
+  --color-danger-soft: var(--danger-100);
+  --color-info: var(--info-500);
+  --color-info-soft: var(--info-100);
+  --color-violet: var(--violet-500);
+  --color-violet-soft: var(--violet-100);
+
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-sunken: var(--sunken);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
-  --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-fg-on-brand: var(--fg-on-brand);
+  --color-scrim: var(--scrim);
+
+  --color-branch-infra: var(--branch-infra);
+  --color-branch-service: var(--branch-service);
+  --color-branch-office: var(--branch-office);
+  --color-branch-base: var(--branch-base);
+
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+
+  --shadow-xs: var(--sh-xs);
+  --shadow-sm: var(--sh-sm);
+  --shadow-md: var(--sh-md);
+  --shadow-lg: var(--sh-lg);
+
+  --spacing-sidebar: var(--sidebar-w);
+  --spacing-sidebar-collapsed: var(--sidebar-w-collapsed);
+  --spacing-topbar: var(--topbar-h);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-html,
-body,
-#root {
-  min-height: 100%;
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  /* Whole-app scale (like browser zoom at 90%). Screen-height/width sizes
+     must use --app-vh / --app-vw instead of vh/vw, h-screen or 100vw, which
+     the zoom would shrink too; JS that measures the screen goes through
+     src/lib/zoom.ts. */
+  :root {
+    --app-zoom: 0.9;
+    --app-vh: calc(100dvh / var(--app-zoom));
+    --app-vw: calc(100vw / var(--app-zoom));
+  }
+
+  html {
+    zoom: var(--app-zoom);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--brand-100);
+    color: var(--brand-700);
+  }
+
+  /* One scrollbar everywhere: Chrome's native thin bar in the app's thumb
+     colours. Standard `scrollbar-width` / `scrollbar-color` also make
+     Chromium ignore any ::-webkit-scrollbar rules (incl. pam-grid's). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-200) transparent;
+  }
+
+  :root[data-theme='dark'] * {
+    scrollbar-color: var(--ink-100) transparent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) * {
+      scrollbar-color: var(--ink-100) transparent;
+    }
+  }
 }
-body {
-  margin: 0;
-  background: var(--canvas);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+
+@layer components {
+
+  /* Hide scrollbars on horizontally scrolling chip rows */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Loading skeleton shimmer */
+  .skeleton {
+    background: linear-gradient(90deg, var(--sunken) 25%, var(--ink-100) 37%, var(--sunken) 63%);
+    background-size: 400% 100%;
+    animation: marco-shimmer 1.4s ease infinite;
+    border-radius: 6px;
+  }
+
+  @keyframes marco-shimmer {
+    0% {
+      background-position: 100% 50%;
+    }
+
+    100% {
+      background-position: 0 50%;
+    }
+  }
+}
+
+/* ==========================================================================
+   PamGrid (pam-grid@2 — dependency-free build). Map the library's --pam-*
+   theme tokens onto Marco's design tokens so the grid matches the brand and
+   follows light/dark with the app. Loaded after pam-grid/styles.css (main.tsx)
+   and scoped to `.pam-grid-scope .pms-grid` so it wins the cascade; DataGrid
+   also forwards the active theme onto the grid.
+   ========================================================================== */
+.pam-grid-scope .pms-grid,
+#pam-portal-root,
+#pam-portal-root[data-theme],
+.pam-tooltip,
+.pam-tooltip[data-theme] {
+  --pam-primary: var(--brand-600);
+  --pam-primary-contrast: var(--fg-on-brand);
+  --pam-primary-soft: var(--brand-50);
+
+  --pam-danger: var(--danger-500);
+  --pam-success: var(--success-500);
+  --pam-info: var(--info-500);
+  --pam-warning: var(--warning-500);
+
+  --pam-surface: var(--surface);
+  --pam-surface-alt: var(--surface-2);
+  --pam-surface-sunken: var(--sunken);
+
+  --pam-text: var(--fg);
+  --pam-text-muted: var(--fg-muted);
+
+  --pam-border: var(--line);
+  --pam-border-strong: var(--line-strong);
+
+  --pam-hover: var(--sunken);
+  --pam-row-hover: color-mix(in srgb, var(--brand-500) 7%, transparent);
+
+  --pam-radius: var(--r-md);
+  --pam-radius-sm: var(--r-sm);
+  --pam-shadow-sm: var(--sh-xs);
+  --pam-shadow-md: var(--sh-md);
+  --pam-font: var(--font-sans);
+}
+
+/* Header typography to match components/ui/Table's `<th>` exactly, so the
+   PamGrid list view (ProjectsListPage) and the plain Table (Documents/Work
+   Order tabs) read as the same table style everywhere in the app. */
+.pam-grid-scope .pms-grid thead th {
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+/* ==========================================================================
+   PamCalendar (pam-grid). Every visual token in the library is a CSS custom property
+   (--cal-*) precisely so a host app never has to live with its default
+   indigo theme — map them onto Marco's design tokens here, scoped to
+   `.pam-calendar-scope` (the wrapper div each calendar screen renders into),
+   the same pattern used for PamGrid above.
+   ========================================================================== */
+.pam-calendar-scope {
+  --cal-font-family: var(--font-sans);
+
+  --cal-primary: var(--brand-600);
+  --cal-primary-hover: var(--brand-700);
+  --cal-primary-light: var(--brand-50);
+  --cal-primary-text: var(--fg-on-brand);
+
+  --cal-bg: var(--surface);
+  --cal-bg-secondary: var(--surface-2);
+  --cal-bg-header: var(--surface-2);
+  --cal-bg-today: color-mix(in srgb, var(--brand-600) 8%, transparent);
+  --cal-bg-selected: color-mix(in srgb, var(--brand-600) 15%, transparent);
+  --cal-bg-hover: var(--sunken);
+  --cal-bg-weekend: color-mix(in srgb, var(--fg) 4%, transparent);
+
+  --cal-border: var(--line);
+  --cal-border-strong: var(--line-strong);
+
+  --cal-text: var(--fg);
+  --cal-text-secondary: var(--fg-muted);
+  --cal-text-muted: var(--fg-subtle);
+  --cal-text-inverse: var(--fg-on-brand);
+
+  --cal-today-color: var(--brand-600);
+  --cal-today-bg: var(--brand-600);
+  --cal-today-text: var(--fg-on-brand);
+
+  --cal-event-default-bg: var(--brand-600);
+  --cal-event-default-text: var(--fg-on-brand);
+  --cal-event-border-radius: var(--r-sm);
+
+  --cal-danger: var(--danger-500);
+  --cal-danger-soft: var(--danger-100);
+
+  --cal-radius-sm: var(--r-sm);
+  --cal-radius-md: var(--r-md);
+  --cal-radius-lg: var(--r-lg);
+
+  --cal-shadow-sm: var(--sh-xs);
+  --cal-shadow-md: var(--sh-md);
+  --cal-shadow-lg: var(--sh-lg);
+}
+
+:root[data-theme='dark'] .pam-calendar-scope {
+  --cal-bg-today: color-mix(in srgb, var(--brand-600) 15%, transparent);
+  --cal-bg-selected: color-mix(in srgb, var(--brand-600) 20%, transparent);
+  --cal-bg-hover: var(--sunken);
+  --cal-bg-weekend: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+
+.pam-grid-wrapper {
+  border-radius: 0px !important;
+}
+
+/* Step change in the registration wizard — subtle fade/slide, off for reduced-motion users. */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[fadeIn_\.25s_ease-out\] {
+    animation: none;
+  }
+}
+
+/* Fix for pinned columns losing opacity when hovered in the Grid, due to transparent --pam-row-hover */
+.pam-grid-scope .pms-grid tbody tr:hover td.pinned,
+.pam-grid-scope .pms-grid tbody tr:hover td.pinned-left,
+.pam-grid-scope .pms-grid tbody tr:hover td.pinned-right,
+.pam-grid-scope .pms-grid tbody tr:hover td.td-lastChild {
+  background: linear-gradient(var(--pam-row-hover), var(--pam-row-hover)), var(--pam-surface) !important;
 }
 
 /* ── Lotus logo animation (components/LotusMark.tsx) ───────────────────────────── */

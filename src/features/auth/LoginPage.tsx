@@ -6,7 +6,7 @@ import { ArrowRight, Eye, EyeOff, Mail, ShieldCheck } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth, type RouteState } from '@/auth/useAuth'
 import { toApiError } from '@/lib/api/errors'
-import { Alert, Button, Field, Input } from '@/components/ui'
+import { Alert, Button, Field, Input } from '@/components/auth-ui'
 
 const schema = z.object({
   email: z.string().trim().email('Enter a valid email'),

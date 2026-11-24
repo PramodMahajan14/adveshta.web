@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import { toApiError } from '@/lib/api/errors'
 import { cn } from '@/lib/cn'
-import { Alert, Button, Field, Input } from '@/components/ui'
+import { Alert, Button, Field, Input } from '@/components/auth-ui'
 
 // Mirrors the server's Identity password policy (Setup/ServiceCollectionExtensions.cs). The server stays the authority.
 const RULES = [
