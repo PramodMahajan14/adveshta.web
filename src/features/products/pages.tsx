@@ -15,6 +15,7 @@ export function ItemCategoriesPage() {
     { key: 'description', title: 'Description', order: 2 },
     statusColumn<Category>(),
   ], [])
+  // console.log(categoriesApi.useList({10,1}))
   return (
     <MasterGrid<Category>
       entity="Item Category" addLabel="Add New Item Category" columns={columns}
@@ -62,6 +63,7 @@ export function ItemMastersPage() {
       onAdd={() => openManageItemMaster()} onEdit={openManageItemMaster} onView={goToDetails}
       isDeletable={(r) => (r.variantCount ?? 0) === 0}
       breadcrumb={homeInventoryCrumbs('Item Master')}
+
     />
   )
 }

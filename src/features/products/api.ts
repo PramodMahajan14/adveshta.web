@@ -45,7 +45,7 @@ export interface VariantInput {
 
 /* ── Paged list plumbing ──────────────────────────────────────────────────────────────────────── */
 export interface ListResult<T> { rows: T[]; totalPages: number; totalEntities: number }
-export interface ListParams { pageSize: number; pageNumber: number; searchString?: string; isActive?: boolean; itemId?: string }
+export interface ListParams { pageSize: number; pageNumber: number; search?: string; isActive?: boolean; itemId?: string }
 
 type Paged<T> = { data?: T[]; totalPages?: number; totalEntities?: number } | T[]
 function toListResult<T>(payload: Paged<T> | undefined): ListResult<T> {
@@ -102,8 +102,8 @@ function createMaster<T extends { id: string }, P extends object>(label: string,
 }
 
 export const categoriesApi = createMaster<Category, CategoryInput>('Item Category', {
-  list: '/api/item-category/list', create: '/api/item-category/create',
-  edit: (id) => `/api/item-category/edit/${id}`, remove: (id) => `/api/item-category/delete/${id}`,
+  list: '/api/product/item-categories', create: '/api/product/item-categories',
+  edit: (id) => `/api/product/item-category/${id}`, remove: (id) => `/api/item-category/delete/${id}`,
 })
 export const itemTypesApi = createMaster<ItemType, ItemTypeInput>('Item Type', {
   list: '/api/item-type/list', create: '/api/item-type/create',

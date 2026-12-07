@@ -54,8 +54,9 @@ export function MasterGrid<T extends { id: string; isActive: boolean }>(p: Props
   const showInactive = grid.switchFilters?.isActive === true
 
   const { data, isLoading, isFetching } = p.useList({
-    pageSize: params.pageSize, pageNumber: params.pageNumber, searchString: params.searchString, isActive: !showInactive, ...p.extraParams,
+    pageSize: params.pageSize, pageNumber: params.pageNumber, search: params.searchString, isActive: !showInactive, ...p.extraParams,
   })
+  console.log(data)
   // Belt-and-braces: honour Active/In-Active client-side too, even if the API ignores `isActive`.
   const rows = useMemo(() => (data ? { ...data, rows: data.rows.filter((r) => r.isActive === !showInactive) } : undefined), [data, showInactive])
 
