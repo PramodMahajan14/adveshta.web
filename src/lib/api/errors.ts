@@ -1,26 +1,72 @@
 import axios from 'axios'
 
 export interface ApiError {
-  status: number | null
+  success: boolean
   message: string
-  /** Flattened detail messages (validation / identity errors) and machine codes such as `workspace_required`. */
+  data: null
+  errors: Record<string, string[]>
   details: string[]
+  statusCode: number | null
+  timestamp: string
 }
 
 /** Normalises any thrown value into something safe to show. */
 export function toApiError(err: unknown): ApiError {
+  const now = new Date().toISOString()
+
   if (axios.isAxiosError(err)) {
     if (!err.response) {
-      return { status: null, message: 'Cannot reach the server. Check your connection and try again.', details: [] }
+      return {
+        success: false,
+        statusCode: null,
+        message: 'Cannot reach the server. Check your connection and try again.',
+        data: null,
+        errors: {},
+        details: [],
+        timestamp: now,
+      }
     }
-    const body = err.response.data as { message?: string; errors?: unknown } | undefined
+
+    const body = err.response.data as
+      | {
+        message?: string
+        title?: string
+        errors?: Record<string, string[]> | unknown
+        timestamp?: string
+      }
+      | undefined
+
+    const rawErrors = isFieldErrorMap(body?.errors) ? body.errors : {}
+    const details = flatten(body?.errors)
+
     return {
-      status: err.response.status,
-      message: body?.message || 'Something went wrong. Please try again.',
-      details: flatten(body?.errors),
+      success: false,
+      statusCode: err.response.status,
+      message:
+        body?.message ||
+        body?.title ||
+        details[0] ||
+        'Something went wrong. Please try again.',
+      data: null,
+      errors: rawErrors,
+      details,
+      timestamp: body?.timestamp ?? now,
     }
   }
-  return { status: null, message: err instanceof Error ? err.message : 'Something went wrong.', details: [] }
+
+  return {
+    success: false,
+    statusCode: null,
+    message: err instanceof Error ? err.message : 'Something went wrong.',
+    data: null,
+    errors: {},
+    details: [],
+    timestamp: now,
+  }
+}
+
+function isFieldErrorMap(errors: unknown): errors is Record<string, string[]> {
+  return typeof errors === 'object' && errors !== null && !Array.isArray(errors)
 }
 
 function flatten(errors: unknown): string[] {
@@ -30,4 +76,7 @@ function flatten(errors: unknown): string[] {
   return typeof errors === 'string' ? [errors] : []
 }
 
-export const getErrorMessage = (err: unknown) => toApiError(err).message
+export const getErrorMessage = (err: unknown): string => {
+  const parsed = toApiError(err)
+  return parsed.details[0] ?? parsed.message
+}

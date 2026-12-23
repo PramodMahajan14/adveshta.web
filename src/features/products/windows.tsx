@@ -85,9 +85,6 @@ export function openManageItemMaster(record?: Item) {
     render: (ctx) => <ManageItemMaster ctx={ctx} record={record} />,
   })
 }
-
-const serviceIdOf = (s: NonNullable<Item['services']>[number]) => s.serviceId ?? s.id ?? s.service?.id
-
 function ManageItemMaster({ ctx, record }: { ctx: WindowContext; record?: Item }) {
   const [search, setSearch] = useState("");
   const searched = useDebounce<string>(search)
