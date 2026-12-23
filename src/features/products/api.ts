@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, keepPreviousData, type QueryKey } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { api, unwrap } from '@/lib/api/client'
 import { getErrorMessage } from '@/lib/api/errors'
 import type { ApiEnvelope } from '@/auth/types'
+import { queryKeys } from '@/lib/QueryKeys'
 
 /* ═══ Contract expected from Adveshta.Api ═════════════════════════════════════════════════════════
    Same routes and payload shapes as marco.pms.api's inventory masters (so the screens match the
@@ -25,7 +26,7 @@ export interface Item {
   variantCount?: number; isActive: boolean
 }
 /** services: ids on create; on edit the form sends the full link list (existing links flipped via isActive + new ones). */
-export interface ItemInput { name: string; itemCategoryId: string; description: string; descriptionURL: string; services: string[] }
+export interface ItemInput { name: string; itemCategoryId: string; description: string; descriptionURL: string; code: string }
 
 export interface VariantAttribute { itemAttributeId: string; value?: string }
 export interface VariantManufacturer {
@@ -102,7 +103,7 @@ function createMaster<T extends { id: string }, P extends object>(label: string,
 }
 
 export const categoriesApi = createMaster<Category, CategoryInput>('Item Category', {
-  list: '/api/product/item-categories', create: '/api/product/item-categories',
+  list: '/api/product/item-categories', create: '/api/product/item-category',
   edit: (id) => `/api/product/item-category/${id}`, remove: (id) => `/api/item-category/delete/${id}`,
 })
 export const itemTypesApi = createMaster<ItemType, ItemTypeInput>('Item Type', {
@@ -110,7 +111,7 @@ export const itemTypesApi = createMaster<ItemType, ItemTypeInput>('Item Type', {
   edit: (id) => `/api/item-type/edit/${id}`, remove: (id) => `/api/item-type/delete/${id}`,
 })
 export const itemsApi = createMaster<Item, ItemInput>('Item Master', {
-  list: '/api/Item/list', create: '/api/Item/create', detail: (id) => `/api/Item/details/${id}`,
+  list: '/api/Item/list', create: '/api/product/item', detail: (id) => `/api/Item/details/${id}`,
   edit: (id) => `/api/Item/update/${id}`, remove: (id) => `/api/Item/delete/${id}`,
 })
 export const variantsApi = createMaster<Variant, VariantInput>('Item Variant', {
@@ -119,22 +120,55 @@ export const variantsApi = createMaster<Variant, VariantInput>('Item Variant', {
 })
 
 /* ── Dropdown lookups ({id, name}[] each) ─────────────────────────────────────────────────────── */
-export interface Option { value: string; label: string }
 
-function useLookup(name: string, path: string, label: (r: Record<string, string>) => string = (r) => r.name) {
+export interface Option {
+  value: string
+  label: string
+}
+
+function useLookup(
+  queryKey: QueryKey,
+  path: string,
+  label: (r: Record<string, string>) => string = (r) => r.name
+) {
   return useQuery({
-    queryKey: ['lookup', name],
+    queryKey,
     staleTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<Option[]> => {
       const body = unwrap(await api.get<ApiEnvelope<Paged<Record<string, string>>>>(path))
-      return toListResult(body).rows.map((r) => ({ value: String(r.id), label: label(r) }))
+      return toListResult(body).rows.map((r) => ({
+        value: String(r.id),
+        label: label(r),
+      }))
     },
   })
 }
-export const useCategoryOptions = () => useLookup('categories', '/api/item-category/list/dropdown')
-export const useItemOptions = () => useLookup('items', '/api/Item/dropdown')
-export const useUnitOptions = () => useLookup('units', '/api/master/unit/list', (r) => (r.symbol ? `${r.name} (${r.symbol})` : r.name))
-export const useHazardousOptions = () => useLookup('hazardous', '/api/Master/hazardous-type/dropdown')
-export const useManufacturerOptions = () => useLookup('manufacturers', '/api/manufacturer/list/dropdown')
-export const useAttributeOptions = () => useLookup('attributes', '/api/item-attribute/list/dropdown', (r) => r.specName ?? r.name)
-export const useServiceOptions = () => useLookup('services', '/api/Master/service/list')
+
+export const useCategoryOptions = (search?: string) => {
+  const path = search?.trim()
+    ? `/api/dropdown/item-category?search=${encodeURIComponent(search.trim())}`
+    : '/api/dropdown/item-category'
+
+  return useLookup(queryKeys.dropdowns.itemCategory(search), path)
+}
+
+export const useItemOptions = () =>
+  useLookup(['items'], '/api/Item/dropdown')
+
+export const useUnitOptions = () =>
+  useLookup(['units'], '/api/master/unit/list', (r) =>
+    r.symbol ? `${r.name} (${r.symbol})` : r.name
+  )
+
+export const useHazardousOptions = () =>
+  useLookup(['hazardous'], '/api/Master/hazardous-type/dropdown')
+
+export const useManufacturerOptions = () =>
+  useLookup(['manufacturers'], '/api/manufacturer/list/dropdown')
+
+export const useAttributeOptions = () =>
+  useLookup(['attributes'], '/api/item-attribute/list/dropdown', (r) => r.specName ?? r.name)
+
+export const useServiceOptions = () =>
+  useLookup(['services'], '/api/Master/service/list')

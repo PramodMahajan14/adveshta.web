@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Layers, Package, Plus, Shapes } from 'lucide-react'
@@ -11,6 +11,7 @@ import { categoriesApi, itemTypesApi, itemsApi, useCategoryOptions, useServiceOp
 import type { Category, CategoryInput, Item, ItemInput, ItemType, ItemTypeInput } from './api'
 import { FormFooter, SelectCtl } from './formKit'
 import { itemCategorySchema, itemMasterSchema, itemTypeSchema } from './schemas'
+import { useDebounce } from '@/lib/hooks/useDebounce'
 
 /* Each master's create/edit form opens as a window (not a route), like the reference. */
 
@@ -88,21 +89,20 @@ export function openManageItemMaster(record?: Item) {
 const serviceIdOf = (s: NonNullable<Item['services']>[number]) => s.serviceId ?? s.id ?? s.service?.id
 
 function ManageItemMaster({ ctx, record }: { ctx: WindowContext; record?: Item }) {
+  const [search, setSearch] = useState("");
+  const searched = useDebounce<string>(search)
   const { data: detail } = itemsApi.useDetail(record?.id)
   const item = detail ?? record
-  const { data: categories = [], isLoading: loadingCategories } = useCategoryOptions()
-  const { data: services = [], isLoading: loadingServices } = useServiceOptions()
-
+  const { data: categories = [], isLoading: loadingCategories } = useCategoryOptions(searched)
   const { register, control, handleSubmit, reset, formState: { errors } } = useForm<ItemInput>({
     resolver: zodResolver(itemMasterSchema),
-    defaultValues: { name: '', itemCategoryId: '', description: '', descriptionURL: '', services: [] },
+    defaultValues: { name: '', itemCategoryId: '', description: '', descriptionURL: '', },
   })
   // The list row has no service links; once the full record arrives it replaces the row in the form.
   useEffect(() => {
     if (!item) return
     reset({
-      name: item.name ?? '', itemCategoryId: item.itemCategory?.id ?? '', description: item.description ?? '', descriptionURL: item.descriptionURL ?? '',
-      services: (item.services ?? []).filter((s) => s.isActive !== false).map(serviceIdOf).filter((v): v is string => !!v),
+      name: item.name ?? '', itemCategoryId: item.itemCategory?.id ?? '', description: item.description ?? '', descriptionURL: item.descriptionURL ?? '', code: item.code ?? ''
     })
   }, [item, reset])
 
@@ -112,37 +112,27 @@ function ManageItemMaster({ ctx, record }: { ctx: WindowContext; record?: Item }
 
   const onSubmit = (values: ItemInput) => {
     if (record) {
-      // Keep every existing service link (flipping isActive to match the selection) and append new ones.
-      const existing = item?.services ?? []
-      const existingIds = existing.map(serviceIdOf).filter(Boolean)
-      const old = existing.map((s) => ({ serviceId: serviceIdOf(s), isActive: values.services.includes(serviceIdOf(s) ?? '') }))
-      const added = values.services.filter((id) => !existingIds.includes(id)).map((id) => ({ serviceId: id, isActive: true }))
-      update.mutate({ id: record.id, payload: { ...values, services: [...old, ...added] } as unknown as ItemInput })
+      update.mutate({ id: record.id, payload: { ...values } as unknown as ItemInput })
     } else {
-      create.mutate({ ...values, services: values.services.map((id) => ({ serviceId: id, isActive: true })) } as unknown as ItemInput)
+      create.mutate({ ...values } as unknown as ItemInput)
     }
   }
+
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex-1 min-h-0 flex flex-col">
       <div className="flex-1 min-h-0 p-5 overflow-y-auto">
         <Field label="Item Name" required error={errors.name?.message}><Input {...register('name')} placeholder="Cement, Steel Rod, PVC Pipe" /></Field>
+        <Field label="Code" required error={errors.code?.message}><Input {...register('code')} placeholder="MHD-34,POLO" /></Field>
 
         <div className="mb-4">
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-[12.6px] font-semibold text-fg">Item Category<span className="text-danger"> *</span></label>
             <IconButton type="button" size="sm" icon={<Plus className="size-3.5" />} aria-label="Add new category" onClick={() => openManageItemCategory()} />
           </div>
-          <SelectCtl control={control} name="itemCategoryId" options={categories} placeholder="Select Category" searchable loading={loadingCategories} />
+          <SelectCtl control={control} name="itemCategoryId" onSearch={(e) => setSearch(e)} onApi={true} options={categories} placeholder="Select Category" searchable loading={loadingCategories} />
           {errors.itemCategoryId && <div className="text-[11.5px] text-danger mt-1.5">{errors.itemCategoryId.message}</div>}
         </div>
-
-        <Field label="Services" error={errors.services?.message as string | undefined}>
-          <Controller name="services" control={control} render={({ field }) => (
-            <MultiSelect options={services} value={field.value ?? []} onChange={field.onChange} placeholder="Select Services" emptyText={loadingServices ? 'Loading…' : 'No options'} loading={loadingServices} />
-          )} />
-        </Field>
-
         <Field label="Description" required error={errors.description?.message}>
           <Textarea rows={3} {...register('description')} placeholder="Provide a brief description of this item" />
         </Field>

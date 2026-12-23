@@ -13,12 +13,13 @@ export const itemTypeSchema = z.object({
 })
 
 export const itemMasterSchema = z.object({
-  name: z.string().trim().min(1, { message: 'Item name is required' }).max(200, { message: 'Name cannot exceed 200 characters' })
-    .regex(/^[A-Za-z\s,/]+$/, { message: 'Name can only contain letters, spaces, commas (,) and forward slashes (/)' }),
+  name: z.string().trim().min(1, { message: 'Item name is required' }).max(200, { message: 'Name cannot exceed 200 characters' }),
+  // .regex(/^[A-Za-z\s,/]+$/, { message: 'Name can only contain letters, spaces, commas (,) and forward slashes (/)' }),
   itemCategoryId: z.string().trim().min(1, { message: 'Item Category is required' }),
+  code: z.string().trim().min(1, { message: 'Item Category is required' }),
   description: z.string().trim().min(1, { message: 'Description is required' }),
   descriptionURL: z.string().trim().url({ message: 'Must be a valid URL' }).or(z.literal('')),
-  services: z.array(z.string()),
+  // services: z.array(z.string()),
 })
 
 const manufacturer = z.object({

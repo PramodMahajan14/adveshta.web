@@ -29,6 +29,8 @@ export interface SelectProps {
   className?: string
   /** Called as the user types when `searchable` — for server-side option loading. */
   onSearch?: (query: string) => void
+  /** for static or dynamic searching */
+  onApi?: boolean
   /** Compact variant for dense rows (e.g. a per-row role picker in a list). Defaults to the standard 38px field height. */
   size?: 'sm' | 'md'
 }
@@ -51,6 +53,7 @@ export function Select({
   id,
   className,
   onSearch,
+  onApi = true,
   size = 'md',
 }: SelectProps) {
   const autoId = useId()
@@ -69,6 +72,8 @@ export function Select({
   const selected = options.find((o) => o.value === value) ?? null
 
   const filtered = useMemo(() => {
+    if (onApi) return options;
+
     if (!searchable || !query || onSearch) return options
     const q = query.toLowerCase()
     return options.filter((o) => o.label.toLowerCase().includes(q))
