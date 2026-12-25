@@ -58,7 +58,7 @@ export function MasterGrid<T extends { id: string; isActive: boolean }>(p: Props
   })
   console.log(data)
   // Belt-and-braces: honour Active/In-Active client-side too, even if the API ignores `isActive`.
-  const rows = useMemo(() => (data ? { ...data, rows: data.rows.filter((r) => r.isActive === !showInactive) } : undefined), [data, showInactive])
+  const rows = useMemo(() => (data ? { ...data, rows: data.rows } : undefined), [data, showInactive])
 
   const { mutateAsync: setStatus } = p.useSetStatus()
   const toggle = (row: T) =>

@@ -111,8 +111,10 @@ export const itemTypesApi = createMaster<ItemType, ItemTypeInput>('Item Type', {
   edit: (id) => `/api/item-type/edit/${id}`, remove: (id) => `/api/item-type/delete/${id}`,
 })
 export const itemsApi = createMaster<Item, ItemInput>('Item Master', {
-  list: '/api/Item/list', create: '/api/product/item', detail: (id) => `/api/Item/details/${id}`,
-  edit: (id) => `/api/Item/update/${id}`, remove: (id) => `/api/Item/delete/${id}`,
+  list: `/api/product/items`,
+
+  create: '/api/product/item', detail: (id) => `/api/Item/details/${id}`,
+  edit: (id) => `/api/product/item/${id}`, remove: (id) => `/api/Item/delete/${id}`,
 })
 export const variantsApi = createMaster<Variant, VariantInput>('Item Variant', {
   list: '/api/Item/variant/list', create: '/api/Item/variant/create', detail: (id) => `/api/Item/variant/details/${id}`,
