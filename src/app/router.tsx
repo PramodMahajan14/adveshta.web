@@ -14,6 +14,8 @@ import { EmployeesPage } from '@/features/dashboard/EmployeesPage'
 import { ItemCategoriesPage, ItemMastersPage, ItemTypesPage, ItemVariantsPage } from '@/features/products/pages'
 import { ItemMasterDetailsPage } from '@/features/products/ItemMasterDetailsPage'
 import { VariantFormPage } from '@/features/products/VariantFormPage'
+import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
+import { OnboardingGate } from '@/features/onboarding/OnboardingGate'
 
 function Root() {
   useThemeEffect()
@@ -66,19 +68,25 @@ export const router = createBrowserRouter([
       {
         element: <Guard minStage={AuthStage.TENANT_SCOPED} />,
         children: [
+          { path: '/onboarding', element: <OnboardingPage /> },
           {
-            element: <AppLayout />,
+            element: <OnboardingGate />,
             children: [
-              { path: '/dashboard', element: <DashboardPage /> },
-              { path: '/employees', element: <EmployeesPage /> },
-              { path: '/products', element: <Navigate to="/products/categories" replace /> },
-              { path: '/products/categories', element: <ItemCategoriesPage /> },
-              { path: '/products/item-types', element: <ItemTypesPage /> },
-              { path: '/products/items', element: <ItemMastersPage /> },
-              { path: '/products/items/:id', element: <ItemMasterDetailsPage /> },
-              { path: '/products/variants', element: <ItemVariantsPage /> },
-              { path: '/products/variants/new', element: <VariantFormPage /> },
-              { path: '/products/variants/:id/edit', element: <VariantFormPage /> },
+              {
+                element: <AppLayout />,
+                children: [
+                  { path: '/dashboard', element: <DashboardPage /> },
+                  { path: '/employees', element: <EmployeesPage /> },
+                  { path: '/products', element: <Navigate to="/products/categories" replace /> },
+                  { path: '/products/categories', element: <ItemCategoriesPage /> },
+                  { path: '/products/item-types', element: <ItemTypesPage /> },
+                  { path: '/products/items', element: <ItemMastersPage /> },
+                  { path: '/products/items/:id', element: <ItemMasterDetailsPage /> },
+                  { path: '/products/variants', element: <ItemVariantsPage /> },
+                  { path: '/products/variants/new', element: <VariantFormPage /> },
+                  { path: '/products/variants/:id/edit', element: <VariantFormPage /> },
+                ],
+              },
             ],
           },
         ],

@@ -1,4 +1,4 @@
-import { LayoutGrid, Package, Users, type LucideIcon } from 'lucide-react'
+import { Building2, LayoutGrid, Package, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavLeaf { key: string; label: string; to: string }
 export interface NavItem { key: string; label: string; icon: LucideIcon; to?: string; children?: NavLeaf[] }
@@ -23,6 +23,7 @@ export const NAV: NavGroup[] = [
     ],
   },
   { label: 'People', items: [{ key: 'employees', label: 'Employees', icon: Users, to: '/employees' }] },
+  { label: 'Organization', items: [{ key: 'business-setup', label: 'Business Setup', icon: Building2, to: '/onboarding' }] },
 ]
 
 export function activeKeysForPath(
