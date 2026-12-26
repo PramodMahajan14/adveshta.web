@@ -22,7 +22,7 @@ import { itemVariantSchema } from './schemas'
 import { openManageAttribute, openManageItemMaster, openManageManufacturer } from './windows'
 
 const blankManufacturer = { manufacturerId: '', model: '', isActive: true, isDiscontinued: false, primaryToSecondaryUnitRate: 0, attributes: [] as { itemAttributeId: string; value: string }[] }
-const blank: VariantInput = { itemId: '', name: '', primaryUnitId: '', secondaryUnitId: '', hazardousTypeId: '', hsnCode: '', isTaxable: true, manufacturers: [blankManufacturer] }
+const blank: VariantInput = { itemId: '', name: '', primaryUnitId: '', secondaryUnitId: '', hazardousTypeId: '', hsnCode: '', isTaxable: true, sellingPrice: '', manufacturers: [blankManufacturer] }
 
 /** Numbered section card; `id` is the scroll target for the checklist. */
 function Section({ id, step, icon, title, hint, children }: { id: string; step: number; icon: ReactNode; title: string; hint: string; children: ReactNode }) {
@@ -62,7 +62,7 @@ export function VariantFormPage() {
       reset({
         itemId: record.item?.id ?? '', name: record.name ?? '',
         primaryUnitId: record.primaryUnit?.id ?? '', secondaryUnitId: record.secondaryUnit?.id ?? '', hazardousTypeId: record.hazardousType?.id ?? '',
-        hsnCode: record.hsnCode ?? '', isTaxable: record.isTaxable !== false,
+        hsnCode: record.hsnCode ?? '', isTaxable: record.isTaxable !== false, sellingPrice: record.sellingPrice?.toString() ?? '',
         manufacturers: record.manufacturers?.length
           ? record.manufacturers.map((m) => {
               const attrs = (m.attributes ?? []).map((a) => ({ itemAttributeId: a.itemAttributeId ?? a.itemAttribute?.id ?? '', value: a.value ?? '' }))
@@ -92,6 +92,7 @@ export function VariantFormPage() {
       ...values,
       secondaryUnitId: values.secondaryUnitId || null,
       hazardousTypeId: values.hazardousTypeId || null,
+      sellingPrice: values.sellingPrice ? Number(values.sellingPrice) : null,
       manufacturers: cleaned,
     } as unknown as VariantInput
     if (id) update.mutate({ id, payload })
@@ -175,6 +176,9 @@ export function VariantFormPage() {
                   )}
                   <Field label="Variant Name" required error={errors.name?.message} hint="e.g. 50 kg bag, 12 mm × 6 m">
                     <Input {...register('name')} placeholder="Enter variant name" />
+                  </Field>
+                  <Field label="Selling Price (₹)" error={errors.sellingPrice?.message} hint="Optional: per primary unit. Quantity is entered under Stock.">
+                    <Input {...register('sellingPrice')} placeholder="180" inputMode="decimal" />
                   </Field>
                   <Field label="HSN Code" error={errors.hsnCode?.message} hint="Optional: used for tax lookup">
                     <Input {...register('hsnCode')} placeholder="3923" inputMode="numeric" />

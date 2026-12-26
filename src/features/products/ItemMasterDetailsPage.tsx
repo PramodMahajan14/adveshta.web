@@ -10,6 +10,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { Switch } from '@/components/ui/Switch'
 import { cn } from '@/lib/cn'
+import { formatMoney, formatQty } from '@/lib/format'
 import { confirm } from '@/store/useConfirmStore'
 import { itemsApi, variantsApi, type Item, type Variant } from './api'
 import { homeInventoryCrumbs } from './MasterGrid'
@@ -211,6 +212,8 @@ function VariantCard({ variant: v, itemId }: { variant: Variant; itemId: string 
         </div>
 
         <dl className="m-0 mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Fact label="Selling price">{formatMoney(v.sellingPrice)}</Fact>
+          <Fact label="In stock">{v.quantity == null ? 'Not entered' : `${formatQty(v.quantity)} ${v.primaryUnit?.name ?? ''}`}</Fact>
           <Fact label="Unit">
             <span className="inline-flex items-center gap-1">
               {v.primaryUnit?.name ?? '—'}

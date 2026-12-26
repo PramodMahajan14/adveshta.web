@@ -39,6 +39,7 @@ export const itemVariantSchema = z.object({
   hazardousTypeId: z.string(),
   hsnCode: z.string(),
   isTaxable: z.boolean(),
+  sellingPrice: z.string().regex(/^(\d{1,9}(\.\d{1,2})?)?$/, { message: 'Enter a price like 180 or 180.50' }),
   manufacturers: z.array(manufacturer).min(1, { message: 'At least one manufacturer is required' }),
 }).superRefine((d, ctx) => {
   const ids = d.manufacturers.map((m) => m.manufacturerId)

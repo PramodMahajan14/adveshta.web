@@ -194,3 +194,16 @@ function formatDate(date: Date): string {
 
   return `${year}${month}${day}`
 }
+
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 })
+const quantity = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 4 })
+
+export const formatMoney = (v: number | null | undefined) => (v == null ? '—' : rupees.format(v))
+export const formatQty = (v: number | null | undefined) => (v == null ? '—' : quantity.format(v))
+
+/** "2026-12-27" moved by a number of days. */
+export function addDays(ymd: string, days: number): string {
+  const d = new Date(ymd + 'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}

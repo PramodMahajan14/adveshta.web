@@ -1,4 +1,4 @@
-import { Building2, LayoutGrid, Package, Settings, Users, type LucideIcon } from 'lucide-react'
+import { Boxes, ChartColumn, ReceiptIndianRupee, ReceiptText, ShoppingCart, Wallet, Building2, Contact, LayoutGrid, Package, Settings, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavLeaf { key: string; label: string; to: string }
 export interface NavItem { key: string; label: string; icon: LucideIcon; to?: string; children?: NavLeaf[] }
@@ -6,7 +6,10 @@ export interface NavGroup { label?: string; items: NavItem[] }
 
 export const NAV: NavGroup[] = [
   { items: [{ key: 'dashboard', label: 'Dashboard', icon: LayoutGrid, to: '/dashboard' }] },
-  { label: 'Inventory', items: [{ key: 'items', label: 'Items', icon: Package, to: '/products/items' }] },
+  { label: 'Trade', items: [{ key: 'sales', label: 'Sales', icon: ReceiptIndianRupee, to: '/sales' }, { key: 'purchases', label: 'Purchases', icon: ShoppingCart, to: '/purchases' }] },
+  { label: 'Inventory', items: [{ key: 'items', label: 'Items', icon: Package, to: '/products/items' }, { key: 'stock', label: 'Stock', icon: Boxes, to: '/inventory/stock' }] },
+  { label: 'Finance', items: [{ key: 'money', label: 'Money', icon: Wallet, to: '/money' }, { key: 'expenses', label: 'Expenses', icon: ReceiptText, to: '/expenses' }, { key: 'reports', label: 'Reports', icon: ChartColumn, to: '/reports' }] },
+  { label: 'Business', items: [{ key: 'parties', label: 'Parties', icon: Contact, to: '/parties' }] },
   { label: 'People', items: [{ key: 'employees', label: 'Employees', icon: Users, to: '/employees' }] },
   { label: 'Organization', items: [{ key: 'business-setup', label: 'Business Setup', icon: Building2, to: '/onboarding' }] },
   { items: [{ key: 'settings', label: 'Settings', icon: Settings, to: '/settings' }] },

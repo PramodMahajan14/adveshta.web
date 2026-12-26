@@ -46,10 +46,13 @@ export interface Variant {
   id: string; code?: string; name: string; item?: Ref & { code?: string }; itemCategory?: Ref
   primaryUnit?: Ref; secondaryUnit?: Ref; hazardousType?: Ref; hsnCode?: string; isTaxable?: boolean
   manufacturers?: VariantManufacturer[]; isActive: boolean
+  sellingPrice?: number | null; quantity?: number | null
 }
 export interface VariantInput {
   itemId: string; name: string; primaryUnitId: string; secondaryUnitId: string
   hazardousTypeId: string; hsnCode: string; isTaxable: boolean
+  /** Text in the form; sent as a number or null. */
+  sellingPrice: string
   manufacturers: { manufacturerId: string; model: string; isActive: boolean; isDiscontinued: boolean; primaryToSecondaryUnitRate: number; attributes: VariantAttribute[] }[]
 }
 
@@ -69,7 +72,7 @@ function createMaster<T extends { id: string }, P extends object>(label: string,
   const key = ['product', label] as const
   // A change to one master shows up in other lists and in the dropdowns.
   const refresh = (qc: ReturnType<typeof useQueryClient>) =>
-    Promise.all([qc.invalidateQueries({ queryKey: ['product'] }), qc.invalidateQueries({ queryKey: ['dropdown'] })])
+    Promise.all([qc.invalidateQueries({ queryKey: ['product'] }), qc.invalidateQueries({ queryKey: ['dropdown'] }), qc.invalidateQueries({ queryKey: ['stock'] })])
   const fail = (e: unknown) => toast.error(getErrorMessage(e))
   return {
     useList: (p: ListParams) =>

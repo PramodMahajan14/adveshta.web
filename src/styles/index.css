@@ -499,3 +499,10 @@
     animation: none;
   }
 }
+
+/* Printing an invoice or bill prints only the document, not the app around it. */
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; inset: 0; max-width: none; border: 0; box-shadow: none; }
+}
