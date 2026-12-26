@@ -26,6 +26,12 @@ export const homeInventoryCrumbs = (current: string, extra: Crumb[] = []): Crumb
   { label: current },
 ]
 
+export const settingsCrumbs = (current: string): Crumb[] => [
+  { label: 'Home', to: '/dashboard' },
+  { label: 'Settings', to: '/settings' },
+  { label: current },
+]
+
 interface Props<T extends { id: string; isActive: boolean }> {
   /** Singular label for confirm dialogs, e.g. "Item Category". */
   entity: string
@@ -36,6 +42,8 @@ interface Props<T extends { id: string; isActive: boolean }> {
   onAdd: () => void
   onEdit: (row: T) => void
   onView?: (row: T) => void
+  /** Row can't be edited (e.g. a built-in unit). */
+  isEditable?: (row: T) => boolean
   /** Row is protected from deletion (e.g. an item that still has variants). */
   isDeletable?: (row: T) => boolean
   extraParams?: Partial<ListParams>
@@ -72,7 +80,7 @@ export function MasterGrid<T extends { id: string; isActive: boolean }>(p: Props
 
   const actions = [
     ...(p.onView ? [{ label: 'View', icon: <Eye size={16} />, onClick: (r: AnyRow) => p.onView!(r as T), isVisible: (r: AnyRow) => (r as T).isActive }] : []),
-    { label: 'Edit', icon: <Pencil size={16} />, onClick: (r: AnyRow) => p.onEdit(r as T), isVisible: (r: AnyRow) => (r as T).isActive },
+    { label: 'Edit', icon: <Pencil size={16} />, onClick: (r: AnyRow) => p.onEdit(r as T), isVisible: (r: AnyRow) => (r as T).isActive && (p.isEditable?.(r as T) ?? true) },
     { label: 'Delete', icon: <Trash2 size={16} />, onClick: (r: AnyRow) => toggle(r as T), isVisible: (r: AnyRow) => (r as T).isActive && (p.isDeletable?.(r as T) ?? true) },
     { label: 'Restore', icon: <RotateCcw size={16} />, onClick: (r: AnyRow) => toggle(r as T), isVisible: (r: AnyRow) => !(r as T).isActive },
   ]

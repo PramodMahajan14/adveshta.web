@@ -5,10 +5,9 @@ import { getErrorMessage } from '@/lib/api/errors'
 import type { ApiEnvelope } from '@/auth/types'
 import { queryKeys } from '@/lib/QueryKeys'
 
-/* ═══ Contract expected from Adveshta.Api ═════════════════════════════════════════════════════════
-   Same routes and payload shapes as marco.pms.api's inventory masters (so the screens match the
-   reference field-for-field). Every list is server-paged:
-     GET  {list}?pageSize&pageNumber&searchString&isActive[&itemId]  →  envelope.data = { data: Row[], totalPages, totalEntities }
+/* ═══ Contract of Adveshta.Api ════════════════════════════════════════════════════════════════════
+   Every list is server-paged:
+     GET  {list}?pageSize&pageNumber&search&isActive[&itemId]  →  envelope.data = { data: Row[], totalPages, totalCount }
      POST {create}   PUT {edit}/{id}   DELETE {remove}/{id}?isActive=<target state>  (soft delete / restore)
    ════════════════════════════════════════════════════════════════════════════════════════════════ */
 
@@ -22,11 +21,21 @@ export interface ItemTypeInput { name: string; description: string; itemCategory
 
 export interface Item {
   id: string; code: string; name: string; description: string; descriptionURL?: string
-  itemCategory?: Ref; services?: { id?: string; serviceId?: string; isActive?: boolean; service?: Ref; name?: string }[]
+  itemCategory?: Ref
   variantCount?: number; isActive: boolean
 }
-/** services: ids on create; on edit the form sends the full link list (existing links flipped via isActive + new ones). */
 export interface ItemInput { name: string; itemCategoryId: string; description: string; descriptionURL: string; code: string }
+
+export interface ItemAttribute { id: string; name: string; dataTypeId?: string; dataType?: string; allowableValues?: string | null; isActive: boolean }
+export interface ItemAttributeInput { name: string; dataTypeId: string; allowableValues: string }
+
+export interface Manufacturer { id: string; name: string; isActive: boolean }
+export interface ManufacturerInput { name: string }
+
+/** `isSystem`: a built-in unit shared by every organization, so it can't be changed. */
+export interface Unit { id: string; name: string; symbol: string; description: string; unitType: string; isSystem: boolean; isActive: boolean }
+export interface UnitInput { name: string; symbol: string; description: string; unitType: string }
+export const UNIT_TYPES = ['Count', 'Weight', 'Volume', 'Length', 'Area', 'Time']
 
 export interface VariantAttribute { itemAttributeId: string; value?: string }
 export interface VariantManufacturer {
@@ -39,7 +48,7 @@ export interface Variant {
   manufacturers?: VariantManufacturer[]; isActive: boolean
 }
 export interface VariantInput {
-  itemId: string; name: string; itemCategoryId: string; primaryUnitId: string; secondaryUnitId: string
+  itemId: string; name: string; primaryUnitId: string; secondaryUnitId: string
   hazardousTypeId: string; hsnCode: string; isTaxable: boolean
   manufacturers: { manufacturerId: string; model: string; isActive: boolean; isDiscontinued: boolean; primaryToSecondaryUnitRate: number; attributes: VariantAttribute[] }[]
 }
@@ -48,17 +57,19 @@ export interface VariantInput {
 export interface ListResult<T> { rows: T[]; totalPages: number; totalEntities: number }
 export interface ListParams { pageSize: number; pageNumber: number; search?: string; isActive?: boolean; itemId?: string }
 
-type Paged<T> = { data?: T[]; totalPages?: number; totalEntities?: number } | T[]
+type Paged<T> = { data?: T[]; totalPages?: number; totalCount?: number } | T[]
 function toListResult<T>(payload: Paged<T> | undefined): ListResult<T> {
   if (Array.isArray(payload)) return { rows: payload, totalPages: 1, totalEntities: payload.length }
-  return { rows: payload?.data ?? [], totalPages: payload?.totalPages ?? 0, totalEntities: payload?.totalEntities ?? 0 }
+  return { rows: payload?.data ?? [], totalPages: payload?.totalPages ?? 0, totalEntities: payload?.totalCount ?? 0 }
 }
 
 interface Routes { list: string; create: string; edit: (id: string) => string; remove: (id: string) => string; detail?: (id: string) => string }
 
 function createMaster<T extends { id: string }, P extends object>(label: string, r: Routes) {
   const key = ['product', label] as const
-  const refresh = (qc: ReturnType<typeof useQueryClient>) => qc.invalidateQueries({ queryKey: ['product'] })
+  // A change to one master shows up in other lists and in the dropdowns.
+  const refresh = (qc: ReturnType<typeof useQueryClient>) =>
+    Promise.all([qc.invalidateQueries({ queryKey: ['product'] }), qc.invalidateQueries({ queryKey: ['dropdown'] })])
   const fail = (e: unknown) => toast.error(getErrorMessage(e))
   return {
     useList: (p: ListParams) =>
@@ -77,7 +88,7 @@ function createMaster<T extends { id: string }, P extends object>(label: string,
     useCreate: (onDone?: () => void) => {
       const qc = useQueryClient()
       return useMutation({
-        mutationFn: async (payload: P) => unwrap(await api.post<ApiEnvelope<T>>(r.create, payload)),
+        mutationFn: async (payload: P) => unwrap(await api.post<ApiEnvelope<string>>(r.create, payload)),
         onSuccess: () => { void refresh(qc); toast.success(`${label} created successfully.`); onDone?.() },
         onError: fail,
       })
@@ -102,23 +113,30 @@ function createMaster<T extends { id: string }, P extends object>(label: string,
   }
 }
 
+/** The routes every master follows: `{base}-list-name`, `{base}`, `{base}/{id}`, `{base}/delete/{id}`. */
+const routes = (list: string, one: string): Routes => ({
+  list, create: one,
+  detail: (id) => `${one}/${id}`,
+  edit: (id) => `${one}/${id}`,
+  remove: (id) => `${one}/delete/${id}`,
+})
+
 export const categoriesApi = createMaster<Category, CategoryInput>('Item Category', {
-  list: '/api/product/item-categories', create: '/api/product/item-category',
-  edit: (id) => `/api/product/item-category/${id}`, remove: (id) => `/api/item-category/delete/${id}`,
+  ...routes('/api/product/item-categories', '/api/product/item-category'), detail: undefined,
 })
 export const itemTypesApi = createMaster<ItemType, ItemTypeInput>('Item Type', {
-  list: '/api/item-type/list', create: '/api/item-type/create',
-  edit: (id) => `/api/item-type/edit/${id}`, remove: (id) => `/api/item-type/delete/${id}`,
+  ...routes('/api/product/item-types', '/api/product/item-type'), detail: undefined,
 })
-export const itemsApi = createMaster<Item, ItemInput>('Item Master', {
-  list: `/api/product/items`,
-
-  create: '/api/product/item', detail: (id) => `/api/Item/details/${id}`,
-  edit: (id) => `/api/product/item/${id}`, remove: (id) => `/api/Item/delete/${id}`,
+export const itemsApi = createMaster<Item, ItemInput>('Item Master', routes('/api/product/items', '/api/product/item'))
+export const variantsApi = createMaster<Variant, VariantInput>('Item Variant', routes('/api/product/variants', '/api/product/variant'))
+export const attributesApi = createMaster<ItemAttribute, ItemAttributeInput>('Item Attribute', {
+  ...routes('/api/product/attributes', '/api/product/attribute'), detail: undefined,
 })
-export const variantsApi = createMaster<Variant, VariantInput>('Item Variant', {
-  list: '/api/Item/variant/list', create: '/api/Item/variant/create', detail: (id) => `/api/Item/variant/details/${id}`,
-  edit: (id) => `/api/Item/variant/update/${id}`, remove: (id) => `/api/Item/variant/delete/${id}`,
+export const manufacturersApi = createMaster<Manufacturer, ManufacturerInput>('Manufacturer', {
+  ...routes('/api/product/manufacturers', '/api/product/manufacturer'), detail: undefined,
+})
+export const unitsApi = createMaster<Unit, UnitInput>('Unit', {
+  ...routes('/api/master/units', '/api/master/unit'), detail: undefined,
 })
 
 /* ── Dropdown lookups ({id, name}[] each) ─────────────────────────────────────────────────────── */
@@ -155,22 +173,25 @@ export const useCategoryOptions = (search?: string) => {
   return useLookup(queryKeys.dropdowns.itemCategory(search), path)
 }
 
-export const useItemOptions = () =>
-  useLookup(['items'], '/api/Item/dropdown')
+export const useItemOptions = () => useLookup(['dropdown', 'item'], '/api/dropdown/item')
 
 export const useUnitOptions = () =>
-  useLookup(['units'], '/api/master/unit/list', (r) =>
-    r.symbol ? `${r.name} (${r.symbol})` : r.name
-  )
+  useLookup(['dropdown', 'unit'], '/api/dropdown/unit', (r) => (r.symbol ? `${r.name} (${r.symbol})` : r.name))
 
-export const useHazardousOptions = () =>
-  useLookup(['hazardous'], '/api/Master/hazardous-type/dropdown')
+export const useHazardousOptions = () => useLookup(['dropdown', 'hazardous'], '/api/dropdown/hazardous-type')
 
-export const useManufacturerOptions = () =>
-  useLookup(['manufacturers'], '/api/manufacturer/list/dropdown')
+export const useManufacturerOptions = () => useLookup(['dropdown', 'manufacturer'], '/api/dropdown/manufacturer')
 
-export const useAttributeOptions = () =>
-  useLookup(['attributes'], '/api/item-attribute/list/dropdown', (r) => r.specName ?? r.name)
+export const useAttributeOptions = () => useLookup(['dropdown', 'attribute'], '/api/dropdown/item-attribute')
 
-export const useServiceOptions = () =>
-  useLookup(['services'], '/api/Master/service/list')
+const ATTRIBUTE_DATA_TYPES = ['String', 'Integer', 'Decimal', 'Boolean', 'Date']
+
+export const useDataTypeOptions = () =>
+  useQuery({
+    queryKey: ['dropdown', 'data-type'],
+    staleTime: Infinity,
+    queryFn: async (): Promise<Option[]> =>
+      unwrap(await api.get<ApiEnvelope<{ id: string; name: string }[]>>('/api/master/data-types'))
+        .filter((t) => ATTRIBUTE_DATA_TYPES.includes(t.name))
+        .map((t) => ({ value: t.id, label: t.name })),
+  })

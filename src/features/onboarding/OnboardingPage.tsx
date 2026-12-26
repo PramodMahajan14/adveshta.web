@@ -11,7 +11,7 @@ import { LotusMark } from '@/components/LotusMark'
 import { Button, Card, CardBody, CardFooter, CardHeader } from '@/components/ui'
 import { getErrorMessage } from '@/lib/api/errors'
 import { cn } from '@/lib/cn'
-import { fromServer, useOnboardingOptions, useOnboardingState, useSaveOnboarding, type OnboardingState } from './api'
+import { fromServer, useOnboardingOptions, useOnboardingState, useSaveOnboarding, useTemplatePreview, type OnboardingState } from './api'
 import { suggestModules } from './rules'
 import { onboardingSchema, type OnboardingAnswers } from './schema'
 import { IdentityStep, InventoryStep, OperationsStep, RequirementsStep, ReviewStep, SizeStep } from './steps'
@@ -89,6 +89,13 @@ function Wizard({ workspaceId, server }: { workspaceId: string; server: Onboardi
     saveDraft(workspaceId, { skipped: draft.skipped, step, answers })
   }, [workspaceId, draft, step, answers, isDirty])
 
+  // Until the user picks modules themselves, suggest them from the answers and the matching template.
+  const templateModules = useTemplatePreview(answers.industry, answers.operations).data?.template?.modules
+  useEffect(() => {
+    if (step < REQUIREMENTS || form.getValues('modulesEdited')) return
+    form.setValue('modules', [...new Set([...suggestModules(form.getValues()), ...(templateModules ?? [])])])
+  }, [step, templateModules, form])
+
   // Answers that no longer apply are cleared, so they are never submitted.
   useEffect(() => {
     if (answers.keepsStock) return
@@ -98,7 +105,6 @@ function Wizard({ workspaceId, server }: { workspaceId: string; server: Onboardi
   }, [answers, form])
 
   const goTo = (next: number) => {
-    if (next === REQUIREMENTS && !form.getValues('modulesEdited')) form.setValue('modules', suggestModules(form.getValues()))
     setStep(next)
     heading.current?.scrollIntoView({ block: 'nearest' })
   }
@@ -106,14 +112,15 @@ function Wizard({ workspaceId, server }: { workspaceId: string; server: Onboardi
   const finish = form.handleSubmit(
     async (values) => {
       setError(null)
+      let message: string
       try {
-        await save.mutateAsync(values)
+        message = (await save.mutateAsync(values)).message
       } catch (err) {
         return setError(getErrorMessage(err))
       }
       finished.current = true
       clearDraft(workspaceId)
-      toast.success(editing ? 'Business setup updated.' : 'Your business is set up.')
+      toast.success(message)
       navigate('/dashboard', { replace: true })
     },
     (errors) => {

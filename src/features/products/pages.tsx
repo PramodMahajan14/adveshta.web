@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { GridColumn } from 'pam-grid'
-import { categoriesApi, itemTypesApi, itemsApi, variantsApi } from './api'
-import type { Category, Item, ItemType, Variant } from './api'
-import { MasterGrid, homeInventoryCrumbs, statusColumn } from './MasterGrid'
-import { openManageItemCategory, openManageItemMaster, openManageItemType } from './windows'
+import { attributesApi, categoriesApi, itemTypesApi, itemsApi, manufacturersApi, unitsApi, variantsApi } from './api'
+import type { Category, Item, ItemAttribute, ItemType, Manufacturer, Unit, Variant } from './api'
+import { MasterGrid, homeInventoryCrumbs, settingsCrumbs, statusColumn } from './MasterGrid'
+import { openManageAttribute, openManageItemCategory, openManageItemMaster, openManageItemType, openManageManufacturer, openManageUnit } from './windows'
 
 const link = 'text-brand-600 font-medium'
 
@@ -21,7 +21,7 @@ export function ItemCategoriesPage() {
       entity="Item Category" addLabel="Add New Item Category" columns={columns}
       useList={categoriesApi.useList} useSetStatus={categoriesApi.useSetStatus}
       onAdd={() => openManageItemCategory()} onEdit={openManageItemCategory}
-      breadcrumb={homeInventoryCrumbs('Item Category')}
+      breadcrumb={settingsCrumbs('Item Category')}
     />
   )
 }
@@ -39,7 +39,7 @@ export function ItemTypesPage() {
       entity="Item Type" addLabel="Add New Item Type" columns={columns}
       useList={itemTypesApi.useList} useSetStatus={itemTypesApi.useSetStatus}
       onAdd={() => openManageItemType()} onEdit={openManageItemType}
-      breadcrumb={homeInventoryCrumbs('Item Type')}
+      breadcrumb={settingsCrumbs('Item Type')}
     />
   )
 }
@@ -62,7 +62,7 @@ export function ItemMastersPage() {
       useList={itemsApi.useList} useSetStatus={itemsApi.useSetStatus}
       onAdd={() => openManageItemMaster()} onEdit={openManageItemMaster} onView={goToDetails}
       isDeletable={(r) => (r.variantCount ?? 0) === 0}
-      breadcrumb={homeInventoryCrumbs('Item Master')}
+      breadcrumb={homeInventoryCrumbs('Items')}
 
     />
   )
@@ -92,7 +92,59 @@ export function ItemVariantsPage() {
       entity="Item Variant" addLabel="Add New Item Variant" columns={columns}
       useList={variantsApi.useList} useSetStatus={variantsApi.useSetStatus}
       onAdd={() => navigate('/products/variants/new')} onEdit={edit}
-      breadcrumb={homeInventoryCrumbs('Item Variant')}
+      breadcrumb={settingsCrumbs('Item Variant')}
+    />
+  )
+}
+
+/* ── Units, attributes, manufacturers ──────────────────────────────────────────────────────────── */
+export function UnitsPage() {
+  const columns = useMemo<GridColumn<Unit>[]>(() => [
+    { key: 'name', title: 'Unit', order: 1, sortable: true },
+    { key: 'symbol', title: 'Symbol', order: 2 },
+    { key: 'unitType', title: 'Type', order: 3, sortable: true, groupable: true },
+    { key: 'isSystem', title: 'Source', order: 4, render: (r) => (r.isSystem ? 'Built-in' : 'Yours') },
+    statusColumn<Unit>(),
+  ], [])
+  return (
+    <MasterGrid<Unit>
+      entity="Unit" addLabel="Add New Unit" columns={columns}
+      useList={unitsApi.useList} useSetStatus={unitsApi.useSetStatus}
+      onAdd={() => openManageUnit()} onEdit={openManageUnit}
+      isEditable={(r) => !r.isSystem} isDeletable={(r) => !r.isSystem}
+      breadcrumb={settingsCrumbs('Units')}
+    />
+  )
+}
+
+export function ItemAttributesPage() {
+  const columns = useMemo<GridColumn<ItemAttribute>[]>(() => [
+    { key: 'name', title: 'Attribute', order: 1, sortable: true },
+    { key: 'dataType', title: 'Data Type', order: 2 },
+    { key: 'allowableValues', title: 'Allowed Values', order: 3, render: (r) => r.allowableValues?.split(',').join(', ') || 'Any' },
+    statusColumn<ItemAttribute>(),
+  ], [])
+  return (
+    <MasterGrid<ItemAttribute>
+      entity="Item Attribute" addLabel="Add New Attribute" columns={columns}
+      useList={attributesApi.useList} useSetStatus={attributesApi.useSetStatus}
+      onAdd={() => openManageAttribute()} onEdit={openManageAttribute}
+      breadcrumb={settingsCrumbs('Item Attributes')}
+    />
+  )
+}
+
+export function ManufacturersPage() {
+  const columns = useMemo<GridColumn<Manufacturer>[]>(() => [
+    { key: 'name', title: 'Manufacturer', order: 1, sortable: true },
+    statusColumn<Manufacturer>(),
+  ], [])
+  return (
+    <MasterGrid<Manufacturer>
+      entity="Manufacturer" addLabel="Add New Manufacturer" columns={columns}
+      useList={manufacturersApi.useList} useSetStatus={manufacturersApi.useSetStatus}
+      onAdd={() => openManageManufacturer()} onEdit={openManageManufacturer}
+      breadcrumb={settingsCrumbs('Manufacturers')}
     />
   )
 }

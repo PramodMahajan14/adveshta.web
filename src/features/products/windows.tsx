@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Layers, Package, Plus, Shapes } from 'lucide-react'
+import { Factory, Layers, Package, Plus, Ruler, Shapes, Tags } from 'lucide-react'
 import { IconButton } from '@/components/ui/IconButton'
 import { Field } from '@/components/forms/Field'
 import { Input, Textarea } from '@/components/forms/controls'
-import { MultiSelect } from '@/components/forms/MultiSelect'
 import { openWindow, type WindowContext } from '@/store/useWindowStore'
-import { categoriesApi, itemTypesApi, itemsApi, useCategoryOptions, useServiceOptions } from './api'
-import type { Category, CategoryInput, Item, ItemInput, ItemType, ItemTypeInput } from './api'
+import { UNIT_TYPES, attributesApi, categoriesApi, itemTypesApi, itemsApi, manufacturersApi, unitsApi, useCategoryOptions, useDataTypeOptions } from './api'
+import type { Category, CategoryInput, Item, ItemAttribute, ItemAttributeInput, ItemInput, ItemType, ItemTypeInput, Manufacturer, ManufacturerInput, Unit, UnitInput } from './api'
 import { FormFooter, SelectCtl } from './formKit'
-import { itemCategorySchema, itemMasterSchema, itemTypeSchema } from './schemas'
+import { itemAttributeSchema, itemCategorySchema, itemMasterSchema, itemTypeSchema, manufacturerSchema, unitSchema } from './schemas'
 import { useDebounce } from '@/lib/hooks/useDebounce'
 
 /* Each master's create/edit form opens as a window (not a route), like the reference. */
@@ -138,6 +137,95 @@ function ManageItemMaster({ ctx, record }: { ctx: WindowContext; record?: Item }
         </Field>
       </div>
       <FormFooter onCancel={ctx.close} saving={saving} />
+    </form>
+  )
+}
+
+/* ── Unit of measure ───────────────────────────────────────────────────────────────────────────── */
+export function openManageUnit(record?: Unit) {
+  openWindow({
+    id: 'manage-unit', title: record ? 'Edit Unit' : 'Create Unit', icon: <Ruler />, size: 'sm',
+    render: (ctx) => <ManageUnit ctx={ctx} record={record} />,
+  })
+}
+
+function ManageUnit({ ctx, record }: { ctx: WindowContext; record?: Unit }) {
+  const { register, control, handleSubmit, formState: { errors } } = useForm<UnitInput>({
+    resolver: zodResolver(unitSchema),
+    defaultValues: { name: record?.name ?? '', symbol: record?.symbol ?? '', unitType: record?.unitType ?? '', description: record?.description ?? '' },
+  })
+  const create = unitsApi.useCreate(ctx.close)
+  const update = unitsApi.useUpdate(ctx.close)
+  const onSubmit = (payload: UnitInput) => (record ? update.mutate({ id: record.id, payload }) : create.mutate(payload))
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="flex-1 min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 p-5 overflow-y-auto">
+        <Field label="Unit Name" required error={errors.name?.message}><Input {...register('name')} placeholder="e.g. Bag, Bundle, Foot" /></Field>
+        <Field label="Symbol" required error={errors.symbol?.message}><Input {...register('symbol')} placeholder="e.g. bag, ft" /></Field>
+        <Field label="Unit Type" required error={errors.unitType?.message}>
+          <SelectCtl control={control} name="unitType" options={UNIT_TYPES.map((t) => ({ value: t, label: t }))} placeholder="Select Type" />
+        </Field>
+        <Field label="Description" error={errors.description?.message} className="mb-0"><Textarea rows={2} {...register('description')} /></Field>
+      </div>
+      <FormFooter onCancel={ctx.close} saving={create.isPending || update.isPending} />
+    </form>
+  )
+}
+
+/* ── Item attribute ────────────────────────────────────────────────────────────────────────────── */
+export function openManageAttribute(record?: ItemAttribute) {
+  openWindow({
+    id: 'manage-item-attribute', title: record ? 'Edit Item Attribute' : 'Create Item Attribute', icon: <Tags />, size: 'sm',
+    render: (ctx) => <ManageAttribute ctx={ctx} record={record} />,
+  })
+}
+
+function ManageAttribute({ ctx, record }: { ctx: WindowContext; record?: ItemAttribute }) {
+  const { data: dataTypes = [], isLoading } = useDataTypeOptions()
+  const { register, control, handleSubmit, formState: { errors } } = useForm<ItemAttributeInput>({
+    resolver: zodResolver(itemAttributeSchema),
+    defaultValues: { name: record?.name ?? '', dataTypeId: record?.dataTypeId ?? '', allowableValues: record?.allowableValues ?? '' },
+  })
+  const create = attributesApi.useCreate(ctx.close)
+  const update = attributesApi.useUpdate(ctx.close)
+  const onSubmit = (payload: ItemAttributeInput) => (record ? update.mutate({ id: record.id, payload }) : create.mutate(payload))
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="flex-1 min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 p-5 overflow-y-auto">
+        <Field label="Attribute Name" required error={errors.name?.message}><Input {...register('name')} placeholder="e.g. Size, Colour, Grade" /></Field>
+        <Field label="Data Type" required error={errors.dataTypeId?.message}>
+          <SelectCtl control={control} name="dataTypeId" options={dataTypes} placeholder="Select Data Type" loading={isLoading} />
+        </Field>
+        <Field label="Allowed Values" error={errors.allowableValues?.message} hint="Comma separated. Leave empty to allow any value." className="mb-0">
+          <Input {...register('allowableValues')} placeholder="Red, Green, Blue" />
+        </Field>
+      </div>
+      <FormFooter onCancel={ctx.close} saving={create.isPending || update.isPending} />
+    </form>
+  )
+}
+
+/* ── Manufacturer ──────────────────────────────────────────────────────────────────────────────── */
+export function openManageManufacturer(record?: Manufacturer) {
+  openWindow({
+    id: 'manage-manufacturer', title: record ? 'Edit Manufacturer' : 'Create Manufacturer', icon: <Factory />, size: 'sm',
+    render: (ctx) => <ManageManufacturer ctx={ctx} record={record} />,
+  })
+}
+
+function ManageManufacturer({ ctx, record }: { ctx: WindowContext; record?: Manufacturer }) {
+  const { register, handleSubmit, formState: { errors } } = useForm<ManufacturerInput>({
+    resolver: zodResolver(manufacturerSchema), defaultValues: { name: record?.name ?? '' },
+  })
+  const create = manufacturersApi.useCreate(ctx.close)
+  const update = manufacturersApi.useUpdate(ctx.close)
+  const onSubmit = (payload: ManufacturerInput) => (record ? update.mutate({ id: record.id, payload }) : create.mutate(payload))
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="flex-1 min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 p-5 overflow-y-auto">
+        <Field label="Manufacturer Name" required error={errors.name?.message} className="mb-0"><Input {...register('name')} placeholder="e.g. Astral, Supreme" /></Field>
+      </div>
+      <FormFooter onCancel={ctx.close} saving={create.isPending || update.isPending} />
     </form>
   )
 }

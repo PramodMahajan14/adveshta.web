@@ -17,12 +17,12 @@ import { toast } from 'sonner'
 import { itemsApi, useAttributeOptions, useHazardousOptions, useItemOptions, useManufacturerOptions, useUnitOptions, variantsApi } from './api'
 import type { VariantInput } from './api'
 import { SelectCtl } from './formKit'
-import { homeInventoryCrumbs } from './MasterGrid'
+import { homeInventoryCrumbs, settingsCrumbs } from './MasterGrid'
 import { itemVariantSchema } from './schemas'
-import { openManageItemMaster } from './windows'
+import { openManageAttribute, openManageItemMaster, openManageManufacturer } from './windows'
 
 const blankManufacturer = { manufacturerId: '', model: '', isActive: true, isDiscontinued: false, primaryToSecondaryUnitRate: 0, attributes: [] as { itemAttributeId: string; value: string }[] }
-const blank: VariantInput = { itemId: '', name: '', itemCategoryId: '', primaryUnitId: '', secondaryUnitId: '', hazardousTypeId: '', hsnCode: '', isTaxable: true, manufacturers: [blankManufacturer] }
+const blank: VariantInput = { itemId: '', name: '', primaryUnitId: '', secondaryUnitId: '', hazardousTypeId: '', hsnCode: '', isTaxable: true, manufacturers: [blankManufacturer] }
 
 /** Numbered section card; `id` is the scroll target for the checklist. */
 function Section({ id, step, icon, title, hint, children }: { id: string; step: number; icon: ReactNode; title: string; hint: string; children: ReactNode }) {
@@ -45,7 +45,7 @@ export function VariantFormPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const fromItemId = new URLSearchParams(useLocation().search).get('item') ?? ''
-  const back = fromItemId ? `/products/items/${fromItemId}` : '/products/variants'
+  const back = fromItemId ? `/products/items/${fromItemId}` : '/settings/variants'
 
   const { data: record, isLoading: loadingRecord } = variantsApi.useDetail(id)
   const { data: parentItem } = itemsApi.useDetail(fromItemId || undefined)
@@ -60,7 +60,7 @@ export function VariantFormPage() {
   useEffect(() => {
     if (record) {
       reset({
-        itemId: record.item?.id ?? '', name: record.name ?? '', itemCategoryId: record.itemCategory?.id ?? '',
+        itemId: record.item?.id ?? '', name: record.name ?? '',
         primaryUnitId: record.primaryUnit?.id ?? '', secondaryUnitId: record.secondaryUnit?.id ?? '', hazardousTypeId: record.hazardousType?.id ?? '',
         hsnCode: record.hsnCode ?? '', isTaxable: record.isTaxable !== false,
         manufacturers: record.manufacturers?.length
@@ -71,7 +71,7 @@ export function VariantFormPage() {
           : [blankManufacturer],
       })
     } else {
-      reset({ ...blank, itemId: parentItem?.id ?? fromItemId, itemCategoryId: parentItem?.itemCategory?.id ?? '' })
+      reset({ ...blank, itemId: parentItem?.id ?? fromItemId })
     }
   }, [record, parentItem, fromItemId, reset])
 
@@ -87,7 +87,13 @@ export function VariantFormPage() {
       attributes: m.attributes.filter((a) => a.itemAttributeId),
       primaryToSecondaryUnitRate: values.secondaryUnitId ? m.primaryToSecondaryUnitRate : 0,
     }))
-    const payload = { ...values, manufacturers: cleaned }
+    // The API expects null, not '', for "no unit" and "not hazardous".
+    const payload = {
+      ...values,
+      secondaryUnitId: values.secondaryUnitId || null,
+      hazardousTypeId: values.hazardousTypeId || null,
+      manufacturers: cleaned,
+    } as unknown as VariantInput
     if (id) update.mutate({ id, payload })
     else create.mutate(payload)
   }
@@ -102,21 +108,24 @@ export function VariantFormPage() {
   /* ── live summary + checklist ── */
   const label = (opts: { value: string; label: string }[], val?: string) => opts.find((o) => o.value === val)?.label
   const itemName = label(itemOptions, v.itemId) ?? parentItem?.name ?? record?.item?.name
-  const categoryName = (id ? record?.itemCategory?.name : parentItem?.itemCategory?.name)
+  const categoryName = id ? record?.itemCategory?.name : parentItem?.itemCategory?.name
+  // The item is fixed when editing, or when the form was opened from that item.
+  const boundItem = id ? record?.item : fromItemId ? parentItem : undefined
   const primary = label(unitOptions, v.primaryUnitId)
   const secondary = label(unitOptions, v.secondaryUnitId)
   const mfgs = v.manufacturers ?? []
   const checklist = [
     { key: 'basics', label: 'Item & variant name', done: !!(v.itemId || fromItemId) && !!v.name?.trim() },
-    { key: 'units', label: 'Units & hazard type', done: !!v.primaryUnitId && !!v.hazardousTypeId },
+    { key: 'units', label: 'Units', done: !!v.primaryUnitId },
     { key: 'mfg', label: 'Manufacturer & model', done: mfgs.length > 0 && mfgs.every((m) => m.manufacturerId && m.model?.trim()) },
   ]
   const doneCount = checklist.filter((c) => c.done).length
   const isEdit = !!id
 
-  const crumbs = homeInventoryCrumbs(isEdit ? 'Edit Item Variant' : 'Create Item Variant', fromItemId
-    ? [{ label: 'Item Master', to: '/products/items' }, { label: 'Item Master Details', to: back }]
-    : [{ label: 'Item Variant', to: '/products/variants' }])
+  const title = isEdit ? 'Edit Item Variant' : 'Create Item Variant'
+  const crumbs = fromItemId
+    ? homeInventoryCrumbs(title, [{ label: 'Items', to: '/products/items' }, { label: 'Item Details', to: back }])
+    : [...settingsCrumbs('Item Variant').slice(0, -1), { label: 'Item Variant', to: back }, { label: title }]
 
   const swapUnits = () => {
     const a = v.primaryUnitId, b = v.secondaryUnitId
@@ -148,10 +157,10 @@ export function VariantFormPage() {
               {/* 1 ─ Basics */}
               <Section id="sec-basics" step={1} icon={<Package />} title="Item & name" hint="Which item is this a version of, and what do you call it?">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
-                  {fromItemId ? (
+                  {fromItemId || isEdit ? (
                     <div className="mb-4 sm:col-span-2 rounded-md bg-brand-50 px-3 py-2 text-[12.6px]">
-                      Adding a variant to <b className="text-brand-700">{parentItem?.name ?? '…'}</b>
-                      {parentItem?.code && <span className="text-fg-muted"> · {parentItem.code}</span>}
+                      {isEdit ? 'Variant of' : 'Adding a variant to'} <b className="text-brand-700">{boundItem?.name ?? '…'}</b>
+                      {boundItem?.code && <span className="text-fg-muted"> · {boundItem.code}</span>}
                     </div>
                   ) : (
                     <div className="mb-4 sm:col-span-2">
@@ -188,7 +197,7 @@ export function VariantFormPage() {
                 </div>
 
                 <div className="mb-4">
-                  <div className="mb-1.5 flex items-center gap-1.5 text-[12.6px] font-semibold"><ShieldAlert className="size-3.5 text-fg-subtle" />Hazardous Type<span className="text-danger"> *</span></div>
+                  <div className="mb-1.5 flex items-center gap-1.5 text-[12.6px] font-semibold"><ShieldAlert className="size-3.5 text-fg-subtle" />Hazardous Type <span className="font-normal text-fg-subtle">(only if hazardous)</span></div>
                   {hazardousOptions.length > 0 && hazardousOptions.length <= 6 ? (
                     <Controller name="hazardousTypeId" control={control} render={({ field }) => (
                       <div role="radiogroup" aria-label="Hazardous type" className="flex flex-wrap gap-2">
@@ -204,7 +213,7 @@ export function VariantFormPage() {
                       </div>
                     )} />
                   ) : (
-                    <SelectCtl control={control} name="hazardousTypeId" options={hazardousOptions} placeholder="Select Hazardous Type" searchable loading={loadingHazardous} />
+                    <SelectCtl control={control} name="hazardousTypeId" options={hazardousOptions} placeholder="Not hazardous" searchable clearable loading={loadingHazardous} />
                   )}
                   {errors.hazardousTypeId && <div className="text-[11.5px] text-danger mt-1.5">{errors.hazardousTypeId.message}</div>}
                 </div>
@@ -290,6 +299,10 @@ function ManufacturersPanel({ form, primary, secondary, hasSecondary }: { form: 
   return (
     <Section id="sec-mfg" step={3} icon={<Factory />} title="Manufacturers & attributes" hint="Who makes it, which model, and its specs. Add one card per supplier model.">
       {msg && <div className="mb-3 rounded-md bg-danger-soft px-3 py-2 text-[12px] text-danger">{msg}</div>}
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Button type="button" variant="ghost" size="sm" className="text-brand-600" leftIcon={<Plus />} onClick={() => openManageManufacturer()}>New manufacturer</Button>
+        <Button type="button" variant="ghost" size="sm" className="text-brand-600" leftIcon={<Plus />} onClick={() => openManageAttribute()}>New attribute</Button>
+      </div>
       <div className="flex flex-col gap-3">
         {fields.map((f, i) => (
           <ManufacturerCard key={f.id} form={form} index={i} canRemove={fields.length > 1} onRemove={() => remove(i)} onDuplicate={() => duplicate(i)}

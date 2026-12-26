@@ -7,6 +7,7 @@ import { ChoiceGroup, ToggleRow } from './controls'
 import { useOnboardingOptions, type Choice } from './api'
 import { MODULE_HINTS, OPERATION_HINTS } from './hints'
 import { suggestScale } from './rules'
+import { TemplateCard } from './TemplateCard'
 import type { OnboardingAnswers } from './schema'
 
 /** The page renders the steps only after the options have loaded. */
@@ -184,6 +185,7 @@ export function ReviewStep({ onEdit }: { onEdit: (step: number) => void }) {
 
   return (
     <div className="space-y-3">
+      <TemplateCard industry={a.industry} operations={a.operations} />
       {sections.map(([title, rows], i) => (
         <section key={title} className="rounded-sm border border-line p-3">
           <div className="mb-1.5 flex items-center justify-between">

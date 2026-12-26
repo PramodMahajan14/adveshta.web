@@ -1,4 +1,4 @@
-import { Building2, LayoutGrid, Package, Users, type LucideIcon } from 'lucide-react'
+import { Building2, LayoutGrid, Package, Settings, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavLeaf { key: string; label: string; to: string }
 export interface NavItem { key: string; label: string; icon: LucideIcon; to?: string; children?: NavLeaf[] }
@@ -6,24 +6,10 @@ export interface NavGroup { label?: string; items: NavItem[] }
 
 export const NAV: NavGroup[] = [
   { items: [{ key: 'dashboard', label: 'Dashboard', icon: LayoutGrid, to: '/dashboard' }] },
-  {
-    label: 'Inventory',
-    items: [
-      {
-        key: 'product-management',
-        label: 'Product Management',
-        icon: Package,
-        children: [
-          { key: 'item-categories', label: 'Item Category', to: '/products/categories' },
-          { key: 'item-types', label: 'Item Type', to: '/products/item-types' },
-          { key: 'item-master', label: 'Item Master', to: '/products/items' },
-          { key: 'item-variants', label: 'Item Variant', to: '/products/variants' },
-        ],
-      },
-    ],
-  },
+  { label: 'Inventory', items: [{ key: 'items', label: 'Items', icon: Package, to: '/products/items' }] },
   { label: 'People', items: [{ key: 'employees', label: 'Employees', icon: Users, to: '/employees' }] },
   { label: 'Organization', items: [{ key: 'business-setup', label: 'Business Setup', icon: Building2, to: '/onboarding' }] },
+  { items: [{ key: 'settings', label: 'Settings', icon: Settings, to: '/settings' }] },
 ]
 
 export function activeKeysForPath(

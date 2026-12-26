@@ -1,13 +1,12 @@
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form'
 import { Select as SelectField, type SelectProps } from '@/components/forms/Select'
 import { Button } from '@/components/ui/Button'
-import { CanSoda } from 'lucide-react';
 
 /** react-hook-form binding for the searchable Select (value '' ⇄ null). */
 export function SelectCtl<T extends FieldValues>({ control, name, onApi, ...rest }: { control: Control<T>; name: Path<T> } & Omit<SelectProps, 'value' | 'onChange'>) {
   return (
     <Controller control={control} name={name} render={({ field }) => (
-      <SelectField {...rest} value={(field.value as string) || null} onChange={(v) => field.onChange(v ?? '')} onApi={onApi} />
+      <SelectField {...rest} value={(field.value as string) || null} onChange={(v) => field.onChange(v ?? '')} onApi={onApi ?? false} />
     )} />
   )
 }

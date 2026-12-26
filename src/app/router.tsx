@@ -11,9 +11,11 @@ import { SelectWorkspacePage } from '@/features/auth/SelectWorkspacePage'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { EmployeesPage } from '@/features/dashboard/EmployeesPage'
-import { ItemCategoriesPage, ItemMastersPage, ItemTypesPage, ItemVariantsPage } from '@/features/products/pages'
+import { ItemAttributesPage, ItemCategoriesPage, ItemMastersPage, ItemTypesPage, ItemVariantsPage, ManufacturersPage, UnitsPage } from '@/features/products/pages'
 import { ItemMasterDetailsPage } from '@/features/products/ItemMasterDetailsPage'
 import { VariantFormPage } from '@/features/products/VariantFormPage'
+import { SettingsLayout } from '@/features/settings/SettingsLayout'
+import { SETTINGS_SECTIONS } from '@/features/settings/sections'
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
 import { OnboardingGate } from '@/features/onboarding/OnboardingGate'
 
@@ -77,12 +79,24 @@ export const router = createBrowserRouter([
                 children: [
                   { path: '/dashboard', element: <DashboardPage /> },
                   { path: '/employees', element: <EmployeesPage /> },
-                  { path: '/products', element: <Navigate to="/products/categories" replace /> },
-                  { path: '/products/categories', element: <ItemCategoriesPage /> },
-                  { path: '/products/item-types', element: <ItemTypesPage /> },
+                  { path: '/products', element: <Navigate to="/products/items" replace /> },
+                  // Old addresses of the masters that moved under Settings.
+                  ...SETTINGS_SECTIONS.map(({ path }) => ({ path: `/products/${path}`, element: <Navigate to={`/settings/${path}`} replace /> })),
+                  {
+                    path: '/settings',
+                    element: <SettingsLayout />,
+                    children: [
+                      { index: true, element: <Navigate to="/settings/categories" replace /> },
+                      { path: 'categories', element: <ItemCategoriesPage /> },
+                      { path: 'item-types', element: <ItemTypesPage /> },
+                      { path: 'variants', element: <ItemVariantsPage /> },
+                      { path: 'units', element: <UnitsPage /> },
+                      { path: 'attributes', element: <ItemAttributesPage /> },
+                      { path: 'manufacturers', element: <ManufacturersPage /> },
+                    ],
+                  },
                   { path: '/products/items', element: <ItemMastersPage /> },
                   { path: '/products/items/:id', element: <ItemMasterDetailsPage /> },
-                  { path: '/products/variants', element: <ItemVariantsPage /> },
                   { path: '/products/variants/new', element: <VariantFormPage /> },
                   { path: '/products/variants/:id/edit', element: <VariantFormPage /> },
                 ],
