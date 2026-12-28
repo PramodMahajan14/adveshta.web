@@ -3,10 +3,10 @@ import { Select as SelectField, type SelectProps } from '@/components/forms/Sele
 import { Button } from '@/components/ui/Button'
 
 /** react-hook-form binding for the searchable Select (value '' ⇄ null). */
-export function SelectCtl<T extends FieldValues>({ control, name, onApi, ...rest }: { control: Control<T>; name: Path<T> } & Omit<SelectProps, 'value' | 'onChange'>) {
+export function SelectCtl<T extends FieldValues>({ control, name, ...rest }: { control: Control<T>; name: Path<T> } & Omit<SelectProps, 'value' | 'onChange'>) {
   return (
     <Controller control={control} name={name} render={({ field }) => (
-      <SelectField {...rest} value={(field.value as string) || null} onChange={(v) => field.onChange(v ?? '')} onApi={onApi ?? false} />
+      <SelectField {...rest} value={(field.value as string) || null} onChange={(v) => field.onChange(v ?? '')} />
     )} />
   )
 }

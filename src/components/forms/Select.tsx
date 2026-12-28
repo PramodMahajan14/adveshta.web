@@ -29,7 +29,7 @@ export interface SelectProps {
   className?: string
   /** Called as the user types when `searchable` — for server-side option loading. */
   onSearch?: (query: string) => void
-  /** for static or dynamic searching */
+  /** `options` are already searched by the API, so don't filter them again here. Implied by `onSearch`. */
   onApi?: boolean
   /** Compact variant for dense rows (e.g. a per-row role picker in a list). Defaults to the standard 38px field height. */
   size?: 'sm' | 'md'
@@ -53,7 +53,7 @@ export function Select({
   id,
   className,
   onSearch,
-  onApi = true,
+  onApi = false,
   size = 'md',
 }: SelectProps) {
   const autoId = useId()
@@ -69,15 +69,17 @@ export function Select({
 
   useOnClickOutside([rootRef, popRef], () => setOpen(false), open)
 
-  const selected = options.find((o) => o.value === value) ?? null
+  // An API search replaces `options`, so the picked one may drop out of the list — remember it to keep its label.
+  const seen = useRef(new Map<string, SelectOption>())
+  options.forEach((o) => seen.current.set(o.value, o))
+  const dynamic = onApi || !!onSearch
+  const selected = options.find((o) => o.value === value) ?? (dynamic && value ? seen.current.get(value) : null) ?? null
 
   const filtered = useMemo(() => {
-    if (onApi) return options;
-
-    if (!searchable || !query || onSearch) return options
+    if (!searchable || !query || dynamic) return options
     const q = query.toLowerCase()
     return options.filter((o) => o.label.toLowerCase().includes(q))
-  }, [options, query, searchable, onSearch])
+  }, [options, query, searchable, dynamic])
 
   useEffect(() => {
     if (open) {

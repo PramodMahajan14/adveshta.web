@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react"
 
-export const useDebounce = <T>(search: T, delay = 2000): T => {
-    const [searchTerm, setSearchTerm] = useState<T>(search);
+/** Returns `value` after it has stopped changing for `delay` ms. */
+export const useDebounce = <T>(value: T, delay = 300): T => {
+    const [debounced, setDebounced] = useState<T>(value);
     useEffect(() => {
-        const interval = setTimeout(() => {
-            setSearchTerm(search)
-        }, delay);
-        () => clearTimeout(interval)
-    }, [delay, search])
+        const timer = setTimeout(() => setDebounced(value), delay)
+        return () => clearTimeout(timer)
+    }, [delay, value])
 
-    return searchTerm;
+    return debounced;
 }
-
