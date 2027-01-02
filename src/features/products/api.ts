@@ -24,7 +24,7 @@ export interface Item {
   itemCategory?: Ref
   variantCount?: number; isActive: boolean
 }
-export interface ItemInput { name: string; itemCategoryId: string; description: string; descriptionURL: string; code: string }
+export interface ItemInput { name: string; itemCategoryId: string; description: string; descriptionURL: string; code: string, profile: File | null }
 
 export interface ItemAttribute { id: string; name: string; dataTypeId?: string; dataType?: string; allowableValues?: string | null; isActive: boolean }
 export interface ItemAttributeInput { name: string; dataTypeId: string; allowableValues: string }

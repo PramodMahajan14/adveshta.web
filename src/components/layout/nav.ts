@@ -7,7 +7,7 @@ export interface NavGroup { label?: string; items: NavItem[] }
 export const NAV: NavGroup[] = [
   { items: [{ key: 'dashboard', label: 'Dashboard', icon: LayoutGrid, to: '/dashboard' }] },
   { label: 'Trade', items: [{ key: 'sales', label: 'Sales', icon: ReceiptIndianRupee, to: '/sales' }, { key: 'purchases', label: 'Purchases', icon: ShoppingCart, to: '/purchases' }] },
-  { label: 'Inventory', items: [{ key: 'items', label: 'Items', icon: Package, to: '/products/items' }, { key: 'stock', label: 'Stock', icon: Boxes, to: '/inventory/stock' }] },
+  { label: 'Inventory', items: [{ key: 'items', label: 'Products', icon: Package, to: '/products/items' }, { key: 'stock', label: 'Stock', icon: Boxes, to: '/inventory/stock' }] },
   { label: 'Finance', items: [{ key: 'money', label: 'Money', icon: Wallet, to: '/money' }, { key: 'expenses', label: 'Expenses', icon: ReceiptText, to: '/expenses' }, { key: 'reports', label: 'Reports', icon: ChartColumn, to: '/reports' }] },
   { label: 'Business', items: [{ key: 'parties', label: 'Parties', icon: Contact, to: '/parties' }] },
   { label: 'People', items: [{ key: 'employees', label: 'Employees', icon: Users, to: '/employees' }] },

@@ -8,8 +8,8 @@ export const api = axios.create({ baseURL: env.apiUrl, headers: { 'Content-Type'
 const bare = axios.create({ baseURL: env.apiUrl, headers: { 'Content-Type': 'application/json' } })
 
 /* ── Hooks the AuthProvider wires up (avoids a circular import with the auth store) ────────────── */
-let onAuthFailure: () => void = () => {}
-let onWorkspaceRequired: () => void = () => {}
+let onAuthFailure: () => void = () => { }
+let onWorkspaceRequired: () => void = () => { }
 export const registerAuthFailureHandler = (fn: () => void) => (onAuthFailure = fn)
 export const registerWorkspaceRequiredHandler = (fn: () => void) => (onWorkspaceRequired = fn)
 

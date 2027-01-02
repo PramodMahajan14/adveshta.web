@@ -19,6 +19,7 @@ export const itemMasterSchema = z.object({
   code: z.string().trim().min(1, { message: 'Code is required' }).max(10, { message: 'Code cannot exceed 10 characters' }),
   description: z.string().trim().min(1, { message: 'Description is required' }),
   descriptionURL: z.string().trim().url({ message: 'Must be a valid URL' }).or(z.literal('')),
+  profile: z.instanceof(File).nullable(),
   // services: z.array(z.string()),
 })
 

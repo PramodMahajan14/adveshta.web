@@ -11,6 +11,7 @@ import type { Category, CategoryInput, Item, ItemAttribute, ItemAttributeInput, 
 import { FormFooter, SelectCtl } from './formKit'
 import { itemAttributeSchema, itemCategorySchema, itemMasterSchema, itemTypeSchema, manufacturerSchema, unitSchema } from './schemas'
 import { useDebounce } from '@/lib/hooks/useDebounce'
+import { FilePicker } from '@/components/forms/FilePicker'
 
 /* Each master's create/edit form opens as a window (not a route), like the reference. */
 
@@ -92,13 +93,13 @@ function ManageItemMaster({ ctx, record }: { ctx: WindowContext; record?: Item }
   const { data: categories = [], isLoading: loadingCategories } = useCategoryOptions(searched)
   const { register, control, handleSubmit, reset, formState: { errors } } = useForm<ItemInput>({
     resolver: zodResolver(itemMasterSchema),
-    defaultValues: { name: '', itemCategoryId: '', description: '', descriptionURL: '', },
+    defaultValues: { name: '', itemCategoryId: '', description: '', descriptionURL: '', profile: null },
   })
   // The list row has no service links; once the full record arrives it replaces the row in the form.
   useEffect(() => {
     if (!item) return
     reset({
-      name: item.name ?? '', itemCategoryId: item.itemCategory?.id ?? '', description: item.description ?? '', descriptionURL: item.descriptionURL ?? '', code: item.code ?? ''
+      name: item.name ?? '', itemCategoryId: item.itemCategory?.id ?? '', description: item.description ?? '', descriptionURL: item.descriptionURL ?? '', code: item.code ?? '', profile: null
     })
   }, [item, reset])
 
@@ -134,6 +135,11 @@ function ManageItemMaster({ ctx, record }: { ctx: WindowContext; record?: Item }
         </Field>
         <Field label="Description URL" error={errors.descriptionURL?.message} className="mb-0">
           <Input {...register('descriptionURL')} type="url" placeholder="https://example.com/item-spec" />
+        </Field>
+
+        <Field label="Image" error={errors.descriptionURL?.message} className="mt-2">
+          <FilePicker control={control} name='profile'
+            accept="image/png,image/jpeg,image/webp" />
         </Field>
       </div>
       <FormFooter onCancel={ctx.close} saving={saving} />
